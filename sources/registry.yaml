@@ -231,6 +231,14 @@
   published: 2025-03-09
   categories: [measurement-models, generalization, constructs]
 
+- id: hofmann2025fluid
+  title: "Fluid Language Model Benchmarking"
+  authors: "Hofmann, V., Heineman, D., Magnusson, I., et al."
+  url: https://arxiv.org/abs/2509.11106
+  published: 2025-09-14
+  categories: [measurement-models, reliability, validity]
+  # COLM 2025 (per arXiv comments field). IRT + adaptive item selection; IRT mainly improves validity, dynamic selection mainly reduces variance
+
 # --- generalization ------------------------------------------------------------
 
 - id: miller2024errorbars
