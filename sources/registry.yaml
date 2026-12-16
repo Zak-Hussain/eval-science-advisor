@@ -239,6 +239,14 @@
   categories: [measurement-models, reliability, validity]
   # COLM 2025 (per arXiv comments field). IRT + adaptive item selection; IRT mainly improves validity, dynamic selection mainly reduces variance
 
+- id: mann2026eci
+  title: "What is the ECI?"
+  authors: "Mann, J. (Generality Labs)"
+  url: https://generality.org/blog/posts/what-is-the-eci/
+  published: 2026-12-14
+  categories: [measurement-models, constructs]
+  # blog post, not peer-reviewed. Explains Epoch Capabilities Index (https://epoch.ai/eci): 2PL IRT fit on benchmark-level scores ("benchmark response theory") over an incomplete model x benchmark matrix; scale is arbitrary (anchored Claude 3.5 Sonnet=130, GPT-5=150); claims non-saturation and cross-model comparability; flags unidimensionality as an open question
+
 # --- generalization ------------------------------------------------------------
 
 - id: miller2024errorbars
