@@ -38,7 +38,7 @@ description: <see below>
 
 **Scope:** two or three sentences on what the advisor covers and what it does not.
 
-**Core principles:** 6–10 principles that hold across categories and that several papers support. Make each one a bold one-line statement, followed by one to three sentences on why it matters and what it implies in practice, citing the papers it rests on as (Author et al., year). Prefer principles that change what someone does, such as "state the claim before choosing the metric", over general statements such as "validity is important". Where papers disagree or emphasise different things, say so in a sentence rather than smoothing it over.
+**Core principles:** 6–10 principles that hold across categories and that several papers support. Make each one a bold one-line statement, followed by one to three sentences on why it matters and what it implies in practice, citing the papers it rests on as described in the rules below. Prefer principles that change what someone does, such as "state the claim before choosing the metric", over general statements such as "validity is important". Where papers disagree or emphasise different things, say so in a sentence rather than smoothing it over.
 
 **Workflow:** the order in which the agent should work through a request, as numbered steps. Start by establishing what claim the user wants their scores to support, because most later choices depend on it. Then cover the main kinds of request: designing a new eval, auditing or reviewing an existing one, and interpreting or reporting results. These can be short sub-lists or notes on which steps matter most for each kind. At each step, name the reference file or files to read.
 
@@ -48,7 +48,7 @@ description: <see below>
 
 Rules:
 - Base everything on the reference files above. Do not add papers, findings or numbers that are not in them. If a principle you think is important has no support in the files, leave it out, and note it in the closing comment described below.
-- Cite every substantive claim as (Author et al., year), spelled as in the reference files' headings.
+- Cite every substantive claim by author and year, copied exactly from the parentheses at the end of the reference files' headings, e.g. (Wallach et al., 2025).
 - Paraphrase in your own words. Quote only if the exact wording matters, and then use fewer than 15 words.
 - Write instructions to the agent in the imperative ("Ask...", "Read..."), and explain why where it isn't obvious. Avoid all-caps MUST or NEVER.
 - Use tool-neutral wording such as "read references/validity.md". Do not name the tools of a particular product.

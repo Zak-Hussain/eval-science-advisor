@@ -1,71 +1,111 @@
 <!-- Built by pipeline/distill.py from sources/notes/. Edit the notes, not this file. -->
 # reliability
 
-## Measuring what Matters (Bean et al., 2025)
+## Building strong safety evaluations (Anthropic, 2026)
 
-- Report uncertainty estimates and use robust statistical methods for model comparisons.
-- When using human raters, document rater demographics and mitigate potential biases in recruitment and instructions.
+- Run each item several times and report the spread.
+- Floors: 100 items for complex multi-turn evals, 1,000 for single-turn evals.
+- Use paired per-item comparisons to detect small differences.
+- Randomise irrelevant details such as option order, and check scores for correlation with response length.
 
-## Benchmark Data Contamination of Large Language Models: A Survey (Xu et al., 2024)
+## Establishing Best Practices for Building Rigorous Agentic Benchmarks (Zhu et al., 2025)
 
-- Contamination effects are inconsistent across datasets and model sizes; a model may memorize without exploiting, or exploit without verbatim memorization, making detection results non-transferable across contexts.
-- Dynamic benchmarks reduce contamination risk but introduce temporal inconsistency across evaluation cycles, complicating longitudinal comparisons.
+- Remove non-determinism (flaky tests, hard-coded timeouts) from end-to-end graders.
+- Quantify ground-truth noise and report confidence intervals. In a worked BIRD example, an 11.65% gold-label error rate was propagated into intervals, which widened rank ranges substantially (e.g., rank 1 becomes possible ranks 1–13).
 
-## Judging LLM-as-a-Judge (Zheng et al., 2023)
+## Log analysis is necessary for credible evaluation of AI agents (Kirgis et al., 2026)
 
-- Always run pairwise comparison twice with swapped positions; declare a tie on inconsistency. This directly addresses the strong first-position bias seen across all judges.
-- Verbosity bias is real: a "repetitive list" attack fools GPT-3.5 and Claude 91.3% of the time but GPT-4 only 8.7%.
-- Even when an LLM can solve a problem independently, providing candidate answers can mislead its grading; chain-of-thought alone does not fully fix this.
+- Audit tasks for answer-key and environment errors. A task that every agent fails, especially one stronger agents fail more often, is a signal to check it.
+- Expect even careful validators to disagree. Pairwise agreement on task flaws ranged from 70% to 82%.
 
-## Validating LLM Judges Under Rating Indeterminacy (Guerdan et al., 2025)
+## Automated Transcript Analysis for Detecting Flaws in Agentic Benchmarks (Mohl et al., 2026)
 
-- Rater error affects absolute prevalence estimates but has limited impact on judge system rankings relative to forced-choice selection effects; MSE on response sets remains rank-stable under simulated rater error (Fig. 38).
+- Judges with identical prompts can disagree sharply across models (tool-failure cross-model QWK 0.18). Repeated runs of one model agreed more (QWK 0.74), but not perfectly.
+- On the development set, cases where both scanners agreed matched humans better than either scanner alone. Combining judges is a cheap robustness check.
+- Human graders also disagreed reasonably often. Treat human labels as an imperfect reference.
 
-## Human Label Variation as Signal, Not Noise (Plank et al., 2022)
+## We Need A 'Science of Evals' (Hobbhahn et al., 2024)
 
-- Release annotator-level un-aggregated labels, even for a small data subset, and include annotator metadata (IDs, background, demographics, completion time) where responsible.
-- Separating genuine HLV from annotation errors remains an open challenge; both error-detection methods and theoretical work on what constitutes an error are underdeveloped.
+- Evaluate across diverse paraphrases and formats, never a single prompt.
+- Test whether multiple-choice vs generative framing changes the result.
+- Aim for consistent results across reruns.
+- Apply hypothesis testing and power analysis. The paper suggests borrowing stringent thresholds from other sciences, such as physics' 5 sigma.
 
-## Prompt Format Sensitivity (Sclar et al., 2024)
+## Machine Psychology (Hagendorff et al., 2024)
 
-- Treat prompt formatting as a major source of measurement error; a single format yields a point estimate, not the full distribution.
-- Use FORMATSPREAD (or similar bandit-based sampling) to estimate the performance interval across plausible formats under a fixed computational budget.
-- Report performance spread (min-max across formats) rather than relying on a single format's score.
+- Use batteries of varied prompts, not single items, to show that a behaviour recurs systematically.
+- Control recency, common-token and majority-label biases. Shuffle answer orders across runs to cover all orderings.
+- For exact reproducibility use temperature 0 or a fixed seed, but beware bias in seed choice. Report averages or best-of-K.
 
-## Signal and Noise: A Framework for Reducing Uncertainty in LM Evaluation (Heineman et al., 2025)
+## Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)
 
-- Estimate noise cheaply: use the relative std. dev. of the final 5–30 checkpoints of a single training run. This captures most of the variability from seeds and data order without retraining.
-- Averaging scores across the final k checkpoints (exponential moving average) consistently reduces noise and improves rank-stability during training and at final evaluation.
-- Low intrinsic dataset noise does not guarantee low modeling noise: e.g., BoolQ has low statistical variability but high checkpoint-to-checkpoint noise.
+- Run each pairwise comparison in both orders. Count a win only if the verdict holds in both orders; otherwise call it a tie.
+- Position bias is worst on open-ended categories such as writing and humanities, where consistency was 36–44%. It is also worst for closely matched models, and almost vanishes when the gap is large (98.8% consistency).
+- Few-shot judge examples raised GPT-4's consistency from 65% to 77.5%. However, they cost about four times as much and can shift the bias rather than remove it, as with GPT-3.5.
+- Before using a judge, check it against known attacks: identical answers, padded or repeated lists, and self-generated answers.
 
-## Label Errors in ML Benchmark Test Sets (Northcutt et al., 2021)
+## Validating LLM-as-a-Judge Systems under Rating Indeterminacy (Guerdan et al., 2025)
 
-- Assume test labels contain errors, especially for crowd-sourced or automatically labeled data. Even gold-standard benchmarks are not immune.
-- Use confident learning to algorithmically pre-filter likely errors before human review, reducing review burden by up to ~90%; CL-flagged examples were 2.6x more likely to be mislabeled than non-flagged ones.
-- CL misses a substantial fraction of errors: ~14% of ImageNet errors were in non-CL-flagged data. Algorithmic flagging is a prioritization tool, not a complete solution.
+- Rater disagreement is not all noise. Intra-rater indeterminacy differs from error, and majority-vote or soft labels both hide it.
+- In synthetic tests, ranking judges with MSE or JSD stayed stable under simulated rater error, while Hit Rate did not. Forced-choice selection effects mattered more than rater error.
+- Fully specified tasks needed fewer ratings per item. In synthetic tests, 1 rating per item matched 3 ratings on an underspecified task.
 
-## LLM Psychological Profiles are Measurement Artifacts (Meyer et al., 2026)
+## The 'Problem' of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation (Plank, 2022)
 
-- Apparent reliability in LLM evals can be entirely artifactual. If an instrument lacks reverse-keyed items, high inter-item correlation may reflect a directional response tendency rather than coherence.
-- Test whether reliability survives under full response orthogonality (balanced forward and reverse keying). If reliability collapses to near zero, the original consistency was bias-driven.
+- Low inter-annotator agreement does not by itself mean bad data. Classic reliability definitions assume a single standard, and for many language tasks that assumption is questionable.
+- Separate error from signal before cleaning labels. Use annotation-error-detection methods, but do not treat every disagreement as a label error.
+- Multi-label and distributional annotation calls for revisited agreement measures; the paper cites newer multi-label measures.
 
-## tinyBenchmarks: evaluating LLMs with fewer examples (Polo et al., 2024)
+## Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting (Sclar et al., 2024)
 
-- Estimation error stays within 4% for nearly all individual models on MMLU with 100 examples, with slightly lower error for more capable models.
-- Results are averaged over 5 restarts; IRT++ consistently improves or matches its vanilla counterpart across all benchmarks and splits.
-- Effective sample size of anchor weights indicates IRT anchors yield more uniform weighting than correctness-based anchors, contributing to robustness.
+- Treat prompt format as a source of variance. Report a performance interval over sampled plausible formats, not a single-format score.
+- Ten formats give only a lower bound. About 17% of tasks gain at least 5 points of spread when going from 10 to 20 formats.
+- To estimate the range cheaply without model weights, use a budgeted bandit search for the best and worst formats. Thompson sampling with a prior centred on the original format's accuracy works well.
 
-## General Scales for AI Evaluation (Zhou et al., 2025)
+## Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation (Heineman et al., 2025)
 
-- Validate LLM annotations against human Delphi consensus using rWG (threshold 0.7); GPT-4o achieved ≥0.75 across all 18 dimensions.
+- Estimate training-run noise cheaply by evaluating the last several checkpoints. About 20 checkpoints give a tight estimate; 5 give a rough one.
+- Report noise alongside any score difference. A scaling-law error smaller than the target's own checkpoint noise may be luck.
+- Average the last k checkpoints, or use an exponential moving average (EMA) during training, to reduce ranking flips.
 
-## Adding Error Bars to Evals (Miller, 2024)
+## Pervasive Label Errors in Test Sets Destabilize Machine Learning Benchmarks (Northcutt et al., 2021)
 
-- Compute standard errors using the Central Limit Theorem. For fractional scores (e.g., F1), use the general CLT formula rather than the Bernoulli formula, which can be overly conservative.
-- Use clustered standard errors when questions are drawn in related groups (e.g., DROP, RACE, MGSM) to account for intra-cluster correlation, as failure to do so makes results appear much more precise than they are.
-- Reduce variance by resampling answers per question (until conditional variance is much smaller than question-level variance) or by analyzing next-token probabilities. Do not adjust sampling temperature solely to reduce variance, as this can shift or increase the variance of conditional means.
+- Do not treat benchmark gold labels as error-free. Audit test labels before trusting fine-grained score differences.
+- A cost-effective audit uses an algorithmic flagger to prioritise items, then several independent raters with an agreement threshold (here 3 of 5). Sort outcomes into four groups: correctable, multi-label, neither label fits, and no agreement.
+- Crowdworkers broadly agreed with experts. However, they tended to accept the suggested correction where experts judged that neither label fit. Offering only two candidate labels can bias raters toward the alternative.
 
-## Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints (Bowyer et al., 2025)
+## Apparent Psychological Profiles of Large Language Models are Largely a Measurement Artifact (Meyer et al., 2026)
 
-- Bootstrap intervals are not a safe fallback for small N; they also under-cover.
-- Coverage—the proportion of intervals containing the true parameter—is the key diagnostic for whether error bars are reliable.
+- High Cronbach's α or inter-item correlation on an LLM is not evidence of a trait if items are all keyed one way. A consistent bias produces the same coherence.
+- Check "response orthogonality": the share of items where trait and bias push responses in opposite directions.
+  - For behavioral tasks, counterbalance option labels and positions, such as which option is the risky A or B.
+- Uniformly flipping the scale does not fix the problem. The authors suggest, without testing it, reversing the scale on half of the items.
+
+## Evaluation Examples are not Equally Informative: How should that change NLP Leaderboards? (Rodriguez et al., 2021)
+
+- Under small evaluation budgets, IRT ability gives more stable rankings than mean accuracy. On large test sets, expect little gain.
+- Use the IRT standard error of estimate, which shrinks as item information accumulates, to judge whether two systems differ. Measurement error depends on the ability level, unlike the uniform error assumed by classical test theory.
+- Use item parameters to triage label errors: audit items with negative or near-zero discriminability, near-zero feasibility, and high model residuals first.
+
+## tinyBenchmarks: evaluating LLMs with fewer examples (Maia Polo et al., 2024)
+
+- Small random item subsets carry substantial sampling error. Some random seeds underperform noticeably.
+- Report the estimation error against full-benchmark scores, not just point estimates.
+- Rank correlation with full-benchmark rankings is also reported to be high at small sample sizes.
+
+## Fluid Language Model Benchmarking (Hofmann et al., 2025)
+
+- For tracking checkpoints, ability estimates from informative items gave far smoother curves than accuracy, even full-benchmark accuracy.
+- Low-discrimination items often signal label errors. Down-weighting or avoiding them reduces noise.
+
+## Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations (Miller, 2024)
+
+- Report the SE in parentheses under each score, together with the number of questions and the number of clusters.
+- For agentic or chain-of-thought evals, resample each question K times until the within-question variance divided by K is small relative to between-question variance. Compute the SE on per-question means, never by pooling all K×n answers.
+- Where answers fit in one token, score with next-token probabilities. Don't lower temperature just to reduce noise.
+- Use the CLT standard error for non-binary scores such as F1. The Bernoulli formula is conservative there, and the paper says the Llama 3 report misapplies it this way.
+
+## Position: Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints (Bowyer et al., 2025)
+
+- Items are often correlated, for example several questions on one passage. Ignoring that clustering overstates precision, and the post-hoc clustered-SE fix is not enough at small N. Model the cluster structure explicitly.
+- For paired evaluations (same items, two models), use a method that accounts for correlation between the models' outcomes. The paired Bayesian approach gave narrower, well-calibrated intervals. Unpaired Bayes is an acceptable, simpler fallback.
