@@ -50,7 +50,7 @@ The prompts for the LLM steps are in [`pipeline/prompts/`](pipeline/prompts/).
 
 ## Next steps
 
-1. Fix forced "et al." citation issue from paper_note.md 
+1. Fix forced "et al." citation issue from paper_note.md. For now, the five citations it got wrong (Miller, 2024; Plank, 2022; Harding & Sharadin, 2024; METR, 2024; Anthropic, 2026) have been corrected by hand in [`science-of-evals/`](science-of-evals/) (the reference files and `SKILL.md`). The notes in [`sources/notes/`](sources/notes/) still have the uncorrected versions, so rebuilding the reference files from them undoes the fix.
 2. Consider whether/how to create notes for paywalled articles and other `allow_fetch: false` cases.
 3. Expand [`sources/registry.yaml`](sources/registry.yaml), make the search more systematic.
 4. Evaluate!
