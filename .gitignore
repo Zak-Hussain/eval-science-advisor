@@ -225,6 +225,5 @@ __marimo__/
 # Downloaded paper PDFs
 /sources/pdfs/
 
-random.md
-
 /evaluation/to_improve.md
+.vscode/
