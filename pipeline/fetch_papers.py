@@ -4,22 +4,22 @@ Only entries marked `allow_fetch: true` in the registry are fetched. The flag re
 licence check, so an entry without it is treated as `allow_fetch: false` and never downloaded.
 
 Allowed entries are fetched in one of three ways:
-  - arxiv.org URL: the PDF is downloaded to sources/pdfs/<arxiv id>v<version>.pdf. A URL with a
+  - arxiv.org URL: the PDF is downloaded to sources/articles/<arxiv id>v<version>.pdf. A URL with a
     version (e.g. .../abs/2405.10938v2) gets that version; a URL without one gets the latest
     version, as reported by the arXiv API.
   - a `pdf_url` field (journal and proceedings papers whose `url` is a landing page): that PDF is
-    downloaded to sources/pdfs/<id>.pdf.
+    downloaded to sources/articles/<id>.pdf.
   - any other URL (blog posts): the page's main text, without menus, footers or scripts, is
-    extracted with trafilatura and saved to sources/pdfs/<id>.txt.
+    extracted with trafilatura and saved to sources/articles/<id>.txt.
 
 sources/manifest.yaml maps each registry id to its source, file path and fetch date (and, for
 arXiv papers, the arXiv id and version). The path is under `pdf_path` even for .txt files.
 pipeline/distill.py and evaluation/plagarism_check.py both read it to find the files. Each run
 adds new entries to the existing manifest (or starts one, if there is none yet).
 
-A paper already in the manifest whose PDF is in sources/pdfs/ is skipped, so it is not
+A paper already in the manifest whose PDF is in sources/articles/ is skipped, so it is not
 downloaded again. Downloads pause 3 seconds between requests, as arXiv asks of scripts.
-sources/pdfs/ is gitignored, so the PDFs stay out of the repo.
+sources/articles/ is gitignored, so the articles stay out of the repo.
 
 Run it from anywhere: python pipeline/fetch_papers.py
 """
@@ -34,7 +34,7 @@ from tqdm import tqdm
 import trafilatura
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "sources" / "pdfs"
+OUT_DIR = ROOT / "sources" / "articles"
 HEADERS = {"User-Agent": "eval-science-advisor source fetcher"}   # some sites refuse Python's default user agent
 
 _ARXIV_ID_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v(\d+))?")
@@ -75,7 +75,7 @@ def fetch_arxiv_paper(url: str, out_dir: Path) -> dict:
     """
     Download an arXiv paper as a PDF and return the version for documentation purposes.
     
-    Returns e.g.: {"arxiv_id": "2405.10938", "version": 2, "pdf_path": Path("sources/pdfs/2405.10938v2.pdf")}
+    Returns e.g.: {"arxiv_id": "2405.10938", "version": 2, "pdf_path": Path("sources/articles/2405.10938v2.pdf")}
     """
     arxiv_id, version = parse_arxiv_url(url)  
     if version is None:
