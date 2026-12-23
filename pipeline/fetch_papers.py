@@ -1,15 +1,24 @@
-"""Download the arXiv papers in sources/registry.yaml as PDFs, and record which versions were fetched.
+"""Download the papers in sources/registry.yaml that may be fetched, and record which versions were fetched.
 
-Every registry entry with an arxiv.org URL is downloaded to sources/pdfs/<id>v<version>.pdf.
-A URL with a version (e.g. .../abs/2405.10938v2) gets that version; a URL without one gets the
-latest version, as reported by the arXiv API. Entries without an arXiv URL (blog posts, journal
-articles) are skipped, so those have no PDF.
+Only entries marked `allow_fetch: true` in the registry are fetched. The flag records a manual
+licence check, so an entry without it is treated as `allow_fetch: false` and never downloaded.
 
-sources/manifest.yaml is then rewritten from scratch, mapping each registry id to its arXiv id,
-version, PDF path and fetch date. pipeline/distill.py and evaluation/plagarism_check.py both
-read it to find the PDFs.
+Allowed entries are fetched in one of three ways:
+  - arxiv.org URL: the PDF is downloaded to sources/pdfs/<arxiv id>v<version>.pdf. A URL with a
+    version (e.g. .../abs/2405.10938v2) gets that version; a URL without one gets the latest
+    version, as reported by the arXiv API.
+  - a `pdf_url` field (journal and proceedings papers whose `url` is a landing page): that PDF is
+    downloaded to sources/pdfs/<id>.pdf.
+  - any other URL (blog posts): the page's main text, without menus, footers or scripts, is
+    extracted with trafilatura and saved to sources/pdfs/<id>.txt.
 
-Each run downloads every paper again, pausing 3 seconds between requests as arXiv asks of scripts.
+sources/manifest.yaml maps each registry id to its source, file path and fetch date (and, for
+arXiv papers, the arXiv id and version). The path is under `pdf_path` even for .txt files.
+pipeline/distill.py and evaluation/plagarism_check.py both read it to find the files. Each run
+adds new entries to the existing manifest (or starts one, if there is none yet).
+
+A paper already in the manifest whose PDF is in sources/pdfs/ is skipped, so it is not
+downloaded again. Downloads pause 3 seconds between requests, as arXiv asks of scripts.
 sources/pdfs/ is gitignored, so the PDFs stay out of the repo.
 
 Run it from anywhere: python pipeline/fetch_papers.py
@@ -22,8 +31,11 @@ import yaml
 from datetime import date
 import time
 from tqdm import tqdm
+import trafilatura
 
 ROOT = Path(__file__).resolve().parent.parent
+OUT_DIR = ROOT / "sources" / "pdfs"
+HEADERS = {"User-Agent": "eval-science-advisor source fetcher"}   # some sites refuse Python's default user agent
 
 _ARXIV_ID_RE = re.compile(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})(?:v(\d+))?")
 
@@ -71,31 +83,78 @@ def fetch_arxiv_paper(url: str, out_dir: Path) -> dict:
     pdf_path = download_pdf(arxiv_id, version, out_dir)
     return {"arxiv_id": arxiv_id, "version": version, "pdf_path": pdf_path}
 
-def fetch_blog_post(url: str, out_dir: Path) -> dict:
-    pass
+
+def download(url: str) -> bytes:
+    request = urllib.request.Request(url, headers=HEADERS)
+    return urllib.request.urlopen(request).read()
+
+
+def fetch_pdf(url: str, out_path: Path) -> Path:
+    """Download the PDF at url (e.g. a journal paper) to out_path."""
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(download(url))
+    return out_path
+
+
+def fetch_web_page(url: str, out_path: Path) -> Path:
+    """Save the main text of the web page at url (e.g. a blog post) to out_path."""
+    text = trafilatura.extract(download(url))
+    if not text:
+        raise ValueError(f"Could not extract any text from {url!r}")
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_text(text)
+    return out_path
 
 # --- Run ----------------------------------------------------------------------
 
 # Load the registry 
 entries = yaml.safe_load((ROOT / "sources" / "registry.yaml").read_text())
 
-# Loop through entries, identify arxiv articles, fetch and save
+# Keep only the entries cleared for fetching (a missing flag counts as false)
+allowed = [entry for entry in entries if entry.get('allow_fetch') is True]
+not_allowed = [entry['id'] for entry in entries if entry.get('allow_fetch') is not True]
+
+# Loop through allowed entries, fetch and save
+manifest_path = ROOT / "sources" / "manifest.yaml"
 manifest = {}
-progress = tqdm(entries, desc="Fetching papers", unit="paper")
+if manifest_path.exists():
+    manifest = yaml.safe_load(manifest_path.read_text()) or {}
+progress = tqdm(allowed, desc="Fetching papers", unit="paper")
 for entry in progress:
     progress.set_postfix_str(entry['id'])   # show which paper is being fetched
 
+    if entry['id'] in manifest and (ROOT / manifest[entry['id']]['pdf_path']).exists():
+        continue   # already downloaded
+
     if "arxiv.org" in entry['url']:
-        time.sleep(3)   # arXiv asks scripts to pause between requests 
-        result = fetch_arxiv_paper(entry['url'], ROOT / "sources" / "pdfs")
+        time.sleep(3)   # arXiv asks scripts to pause between requests
+        result = fetch_arxiv_paper(entry['url'], OUT_DIR)
         manifest[entry['id']] = {
             "arxiv_id": result["arxiv_id"],
             "version": result["version"],
             "pdf_path": str(result["pdf_path"].relative_to(ROOT)),
             "fetched": date.today(),
         }
-        
+    elif "pdf_url" in entry:
+        path = fetch_pdf(entry['pdf_url'], OUT_DIR / f"{entry['id']}.pdf")
+        manifest[entry['id']] = {
+            "url": entry['pdf_url'],
+            "pdf_path": str(path.relative_to(ROOT)),
+            "fetched": date.today(),
+        }
+    else:
+        path = fetch_web_page(entry['url'], OUT_DIR / f"{entry['id']}.txt")
+        manifest[entry['id']] = {
+            "url": entry['url'],
+            "pdf_path": str(path.relative_to(ROOT)),   # a .txt file, not a PDF
+            "fetched": date.today(),
+        }
 
 
-# Save manifest 
-(ROOT / "sources" / "manifest.yaml").write_text(yaml.safe_dump(manifest, sort_keys=False))
+# Save manifest
+manifest_path.write_text(yaml.safe_dump(manifest, sort_keys=False))
+
+# Report what was not fetched
+print(f"In manifest: {len(manifest)} of {len(entries)} registry entries.")
+if not_allowed:
+    print(f"Not fetched, allow_fetch is not true ({len(not_allowed)}): {', '.join(not_allowed)}")
