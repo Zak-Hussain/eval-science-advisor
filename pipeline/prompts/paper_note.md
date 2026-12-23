@@ -15,7 +15,7 @@ Write a short distillation note on it, at most about 400 words. The note will be
 
 Use exactly this structure:
 
-# <short title> (<first author surname> et al., <year>)
+# {title} (<first author surname> et al., <year>)
 
 **What kind of evidence:** one line, e.g. empirical study, systematic review, theory, position paper, methods paper.
 
@@ -28,6 +28,7 @@ Use exactly this structure:
 **Category changes:** one line on how your categories differ from the suggested ones, e.g. "added scoring: it introduces a new metric; dropped elicitation: only mentioned in passing". Write "none" if they are the same.
 
 Rules:
-- Paraphrase in your own words. Quote only if the exact wording matters, and then fewer than 15 words.
+- Copy the title in the heading exactly as given above, character for character: do not shorten, abbreviate, paraphrase, re-capitalise or drop a subtitle, however long it is. Do the same whenever you name this or another paper in the note: use its full title or none at all.
+- Paraphrase in your own words. Quote only if the exact wording matters, and then fewer than 15 words. Paper titles are not quotes, so this limit does not apply to them.
 - Only include what the paper actually says. If something is your inference, mark it as such.
 - No preamble or closing remarks: output only the note.
