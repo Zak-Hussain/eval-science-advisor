@@ -46,6 +46,15 @@
   allow_fetch: true
   # venue (NeurIPS 2021 Datasets & Benchmarks) not verified
 
+- id: jarviniemi2026propensity
+  title: "Propensity Inference: Environmental Contributors to LLM Behaviour"
+  authors: "Järviniemi, O., Makins, O., Merizian, J., et al."
+  url: https://arxiv.org/abs/2604.21098
+  published: 2026-04-22
+  categories: [constructs, measurement-models, reliability, validity]
+  allow_fetch: true
+  # CC BY 4.0. Varies 12 environmental factors (6 strategic, 6 non-strategic) across 23 models and 11 eval environments; Bayesian GLMs for effect sizes, safeguards against circular analysis. Strategic and non-strategic factors contribute roughly equally. Venue not verified (arXiv page lists none)
+
 # --- validity ------------------------------------------------------------------
 
 - id: messick1995validity
@@ -109,6 +118,24 @@
   categories: [validity, scoring, reliability]
   allow_fetch: true
   # Agentic Benchmark Checklist (ABC). Venue not verified (arXiv page lists none)
+
+- id: kirgis2026logs
+  title: "Log analysis is necessary for credible evaluation of AI agents"
+  authors: "Kirgis, P., Kapoor, S., Rabanser, S., et al."
+  url: https://arxiv.org/abs/2605.08545
+  published: 2026-05-08
+  categories: [validity, elicitation, scoring, generalization]
+  allow_fetch: true
+  # CC BY 4.0. Taxonomy of credibility threats found via agent log analysis + principles; tau-Bench Airline case study (pass^5 under-elicited by nearly 50%). Venue not verified (arXiv page lists none)
+
+- id: mohl2026transcripts
+  title: "Automated Transcript Analysis for Detecting Flaws in Agentic Benchmarks"
+  authors: "Mohl, J., Gardner-Challis, N., Dubois, M., et al."
+  url: https://arxiv.org/abs/2607.27518
+  published: 2026-07-29
+  categories: [validity, scoring]
+  allow_fetch: true
+  # CC BY 4.0. Preprint, 49 pages. LLM "scanners" for four benchmark validity flaws (ground-truth access, tool failure, guessing vulnerability, answer-format ambiguity), validated against human labels on Inspect Evals; found verified issues in five widely used benchmarks but missed some cases
 
 # --- elicitation ---------------------------------------------------------------
 
