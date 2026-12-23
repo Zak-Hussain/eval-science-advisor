@@ -101,6 +101,15 @@
   allow_fetch: true
   # practitioner guidance; blog post, not peer-reviewed. Covers construct validity for safety evals, multi-turn rubric-scored designs, grader calibration against human labels, preregistration, uncertainty reporting
 
+- id: zhu2025agentic
+  title: "Establishing Best Practices for Building Rigorous Agentic Benchmarks"
+  authors: "Zhu, Y., Jin, T., Pruksachatkun, Y., et al."
+  url: https://arxiv.org/abs/2507.02825
+  published: 2025-07-03
+  categories: [validity, scoring, reliability]
+  allow_fetch: true
+  # Agentic Benchmark Checklist (ABC). Venue not verified (arXiv page lists none)
+
 # --- elicitation ---------------------------------------------------------------
 
 - id: apollo2024science
