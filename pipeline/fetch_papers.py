@@ -13,7 +13,7 @@ Allowed entries are fetched in one of three ways:
     extracted with trafilatura and saved to sources/articles/<id>.txt.
 
 sources/manifest.yaml maps each registry id to its source, file path and fetch date (and, for
-arXiv papers, the arXiv id and version). The path is under `pdf_path` even for .txt files.
+arXiv papers, the arXiv id and version). The path is under `article_path`.
 pipeline/distill.py and evaluation/plagarism_check.py both read it to find the files. Each run
 adds new entries to the existing manifest (or starts one, if there is none yet).
 
@@ -123,7 +123,7 @@ progress = tqdm(allowed, desc="Fetching papers", unit="paper")
 for entry in progress:
     progress.set_postfix_str(entry['id'])   # show which paper is being fetched
 
-    if entry['id'] in manifest and (ROOT / manifest[entry['id']]['pdf_path']).exists():
+    if entry['id'] in manifest and (ROOT / manifest[entry['id']]['article_path']).exists():
         continue   # already downloaded
 
     if "arxiv.org" in entry['url']:
@@ -132,21 +132,21 @@ for entry in progress:
         manifest[entry['id']] = {
             "arxiv_id": result["arxiv_id"],
             "version": result["version"],
-            "pdf_path": str(result["pdf_path"].relative_to(ROOT)),
+            "article_path": str(result["pdf_path"].relative_to(ROOT)),
             "fetched": date.today(),
         }
     elif "pdf_url" in entry:
         path = fetch_pdf(entry['pdf_url'], OUT_DIR / f"{entry['id']}.pdf")
         manifest[entry['id']] = {
             "url": entry['pdf_url'],
-            "pdf_path": str(path.relative_to(ROOT)),
+            "article_path": str(path.relative_to(ROOT)),
             "fetched": date.today(),
         }
     else:
         path = fetch_web_page(entry['url'], OUT_DIR / f"{entry['id']}.txt")
         manifest[entry['id']] = {
             "url": entry['url'],
-            "pdf_path": str(path.relative_to(ROOT)),   # a .txt file, not a PDF
+            "article_path": str(path.relative_to(ROOT)),   # a .txt file, not a PDF
             "fetched": date.today(),
         }
 
