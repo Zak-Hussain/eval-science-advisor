@@ -8,7 +8,7 @@ It follows the open [Agent Skills](https://agentskills.io/home) standard, so it 
 
 **Status:** early development (yet to be evaluated!). 
 
-> **AI use statement:** Most of the code in this repo was written with Claude Code (Claude Opus 5.5). A human domain expert led and directed the work. LLMs also produce parts of the skill's content: they expanded the source list, wrote the per-paper notes and drafted `SKILL.md`. See [How it's built](#how-its-built) for which model did each step.
+> **AI use statement:** Most of the code in this repo was written with Claude Code (Claude Opus 5.5). A human domain expert led and directed the work. LLMs also produce parts of the skill's content: they expanded the source list, wrote the per-paper notes and drafted `SKILL.md`. 
 
 ---
 
@@ -40,22 +40,20 @@ The skill is the [`science-of-evals/`](science-of-evals/) folder.
 
 The skill is distilled from a curated set of papers:
 
-1. **Registry.** [`sources/registry.yaml`](sources/registry.yaml) lists the sources and tags each one with categories. It started as about 10 papers chosen by a domain expert. Claude Opus 5.5 then expanded it to 31 sources, using the `/deep-research` skill.
-2. **Fetching.** [`pipeline/fetch_papers.py`](pipeline/fetch_papers.py) downloads the PDFs from arXiv and records the versions it used in [`sources/manifest.yaml`](sources/manifest.yaml). Only the 23 sources on arXiv are fetched and distilled so far.
-3. **Notes.** [`pipeline/distill.py`](pipeline/distill.py) uses an LLM to write one note per paper ([`sources/notes/`](sources/notes/)). For now the notes are written by `zai-org/GLM-5.2` (served by DeepInfra). Frontier-model credits would allow better notes; we are looking for funding for them.
+1. **Registry.** [`sources/registry.yaml`](sources/registry.yaml) lists the sources and tags each one with categories. It started as about 10 papers chosen by a domain expert. Claude Opus 5.5 then expanded it to 31 sources, using the `/deep-research` skill. It now holds 38 sources and is regularly updated with hand-picked papers.
+2. **Fetching.** [`pipeline/fetch_papers.py`](pipeline/fetch_papers.py) downloads the sources and records what it fetched in [`sources/manifest.yaml`](sources/manifest.yaml). Only sources marked `allow_fetch: true` in the registry are fetched; the flag records a check of the source's licence and terms. 34 of the 38 sources are fetched (29 from arXiv, 2 journal or proceedings PDFs, 3 blog posts). The downloads stay out of the repo.
+3. **Notes.** [`pipeline/distill.py`](pipeline/distill.py) uses an LLM to write one note per source ([`sources/notes/`](sources/notes/)). The notes are written by Claude Opus 5.5 on medium reasoning effort, through OpenRouter.
 4. **References.** The notes are grouped into one reference file per category ([`science-of-evals/references/`](science-of-evals/references/)). The grouping is currently hard-coded. An LLM could do this step instead and add more context.
-5. **Skill.** Claude Fable 5.2 wrote [`SKILL.md`](science-of-evals/SKILL.md) from the reference files, using the `/skill-creator` skill.
+5. **Skill.** [`SKILL.md`](science-of-evals/SKILL.md) is generated from the reference files by Claude Opus 5.6 on max reasoning effort.
 
 The prompts for the LLM steps are in [`pipeline/prompts/`](pipeline/prompts/).
 
 ## Next steps
 
-1. Reconsider reference categories.
-2. Fix [`pipeline/prompts/paper_note.md`](pipeline/prompts/paper_note.md) to make sure paper titles are not abreviated/paraphrased. 
-3. Expand [`pipeline/fetch_papers.py`](pipeline/fetch_papers.py) to non-arXiv, licence-permitting papers. Update `evaluation/plagarism_check.py` to include additional sources in check.
-4. Expand [`sources/registry.yaml`](sources/registry.yaml), make the search more systematic.
-5. Use a more capable model for the pdf -> notes distillation.
-6. Evaluate!
+1. Fix forced "et al." citation issue from paper_note.md 
+2. Consider whether/how to create notes for paywalled articles and other `allow_fetch: false` cases.
+3. Expand [`sources/registry.yaml`](sources/registry.yaml), make the search more systematic.
+4. Evaluate!
 
 ## License
 
