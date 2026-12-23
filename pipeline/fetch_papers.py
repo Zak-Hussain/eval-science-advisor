@@ -71,6 +71,9 @@ def fetch_arxiv_paper(url: str, out_dir: Path) -> dict:
     pdf_path = download_pdf(arxiv_id, version, out_dir)
     return {"arxiv_id": arxiv_id, "version": version, "pdf_path": pdf_path}
 
+def fetch_blog_post(url: str, out_dir: Path) -> dict:
+    pass
+
 # --- Run ----------------------------------------------------------------------
 
 # Load the registry 
@@ -83,6 +86,7 @@ for entry in progress:
     progress.set_postfix_str(entry['id'])   # show which paper is being fetched
 
     if "arxiv.org" in entry['url']:
+        time.sleep(3)   # arXiv asks scripts to pause between requests 
         result = fetch_arxiv_paper(entry['url'], ROOT / "sources" / "pdfs")
         manifest[entry['id']] = {
             "arxiv_id": result["arxiv_id"],
@@ -90,9 +94,7 @@ for entry in progress:
             "pdf_path": str(result["pdf_path"].relative_to(ROOT)),
             "fetched": date.today(),
         }
-
-        # arXiv asks scripts to pause between requests 
-        time.sleep(3)
+        
 
 
 # Save manifest 
