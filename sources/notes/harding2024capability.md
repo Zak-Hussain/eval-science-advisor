@@ -1,37 +1,36 @@
-# Defining Model Capabilities (Harding et al., 2024)
+# What Is It for a Machine Learning Model to Have a Capability? (Harding et al., 2024)
 
-**What kind of evidence:** Theory paper drawing on philosophy of ability modals, illustrated with ML examples.
+**What kind of evidence:** Conceptual and philosophical analysis (theory), illustrated with LLM examples and existing empirical ML studies; no new experiments.
 
 **Key claims:**
-- A model has a capability to φ iff there exist background conditions where, when its output is best explained by being directed at φing (it "tries"), it reliably succeeds (CAMA, Definition 10).
-- Successful performance need not evidence capability: memorisation, surface heuristics, or luck yield correct outputs coincidentally (non-coincidence).
-- Capability (competence) is invariant across background conditions; performance is not—changing prompting or sampling changes performance without changing capability.
-- For fair inter-model comparison, background conditions should be optimised per model, but only conditions where the model genuinely "tries" count; gerrymandered conditions exploiting non-φ mechanisms are excluded.
-- RLHF typically changes propensity to try harmful capabilities, not the underlying capability; the conditional "if it tries, it succeeds" is largely unchanged.
+- A model has a capability to φ (under a fixed operationalisation) if some set of background conditions exists in which this holds reliably across queries: when the output is best explained as directed at φ (the model is "trying"), the model succeeds. The authors call this CAMA, the conditional analysis of model abilities.
+- The default view among practitioners is that the model reliably succeeds under some conditions. This fails because success can be coincidental, for example through memorisation, surface heuristics, or instructions that happen to produce the right answer.
+- "Trying" can be tested by behaviour. The output should change under perturbations relevant to the task and stay the same under irrelevant ones, such as rewording.
+- Tokenizers, sampling, prompts, filters and other scaffolding are background conditions, not part of the model. A scaffold held fixed across all evaluations can be treated as part of the model.
+- RLHF mostly lowers how often a model tries harmful behaviours. It leaves the conditional capability intact, which is why jailbreaks and fine-tuning recover the behaviour.
+- Fair comparison between models may need different background conditions for each model, including prompts specific to that model.
 
 **What the advisor should take from it:**
 
 *constructs:*
-- CAMA defines capability as requiring reliable success under conditions where the model is genuinely trying, operationalised via a behavioural test: sensitivity to φ-relevant input perturbations and insensitivity to φ-irrelevant ones (Definition 11).
-- Distinguish generic capabilities (not time-indexed) from deployment-specific capabilities (what the model can do given the specific conditions it will face in practice).
-
-*validity:*
-- Operationalisation gaps between benchmarks and deployment are unavoidable; benchmarks concretise one construct but cannot define the capability.
-- Ecological validity requires similarity between evaluation and deployment environments; a construct valid for one evaluation may be invalid for another.
-- Non-coincidence is a core validity threat: high scores may reflect memorisation or heuristics rather than the target capability. The perturbation test provides a concrete check.
+- Keep three things apart: competence (whether the model has the capability), performance (whether it shows it under particular conditions), and propensity (how often it tries). Report propensity separately when deployment behaviour matters.
+- Separate generic abilities from deployment-specific ones. A perfect content filter masks the ability without removing it, and a contaminated model may have the ability only in deployments where every query is already seen.
+- Define what a query is separately from what a prompt is. A prompting strategy maps queries to model inputs.
 
 *elicitation:*
-- Background conditions (prompting, sampling, tokenisation, content filters) are evaluation variables, not part of the model; they profoundly affect whether capabilities are manifested.
-- Few-shot prompting can be understood as getting the model to "try" the right task; chain-of-thought affects success probability given trying—distinct mechanisms.
-- Content filters can "mask" a capability: the model retains the generic ability but lacks the deployment-specific ability.
+- Search over several sets of background conditions (prompts, sampling, tokenization) before concluding a model lacks a capability. A failure under one setup does not show the capability is absent.
+- In the authors' framing, few-shot prompting mainly makes the model try the task, while chain-of-thought mainly raises success once it is trying.
+- Limited fine-tuning can serve as an elicitation proxy. The authors suggest the fine-tuning compute needed could measure how hard a capability is to elicit.
+- When background conditions are tuned per model, keep only outputs where the model was trying. This rules out gerrymandered setups, such as prompts that leak the answer.
 
-*generalization:*
-- Capability claims are often deployment-specific; a model succeeding via memorisation lacks a generic capability but may have a specific one where it never sees novel queries.
-- For inter-model comparison, use model-specific background conditions optimised to elicit the capability, but exclude gerrymandered conditions via the "trying" test.
+*validity:*
+- Use rejection sampling with a pre-registered test: discard outputs not explained as attempts at φ, then judge reliability on what remains. If few outputs remain, the evidence is weak.
+- Probe for coincidence with perturbations that separate φ from rival explanations, such as unseen items to test for contamination or heuristic-breaking items in the style of McCoy et al.
+- Check ecological validity. Query distributions and perturbations should match the deployment setting.
 
 **Caveats:**
-- The behavioural test for "trying" cannot distinguish intensionally different but extensionally identical capabilities (e.g., genuine understanding vs statistical sensitivity).
-- Illustrated with LLMs only; extension to RL agents or multi-module systems is left to future work.
-- Teleological explanation of opaque models is underdetermined by behavioural evidence; interpretability may be needed but specifics are unspecified.
+- The behavioural test cannot separate capabilities that act the same under all conditions. For some tasks, every perturbation is relevant to the task. The authors suggest interpretability may be needed in these cases.
+- The paper gives no empirical validation of the protocol, and thresholds for "reliable" are left to depend on the capability.
+- A perfectly RLHF-suppressed model is an acknowledged counterexample. The authors offer a patch from the philosophy literature but do not develop it.
 
-**Category changes:** Added validity and generalization; the first pass only suggested constructs and elicitation.
+**Category changes:** Added validity, because coincidence, contamination, construct validity and ecological validity are central to the paper.

@@ -1,34 +1,42 @@
 # Measurement to Meaning: A Validity-Centered Framework for AI Evaluation (Salaudeen et al., 2025)
 
-**What kind of evidence:** Position paper with illustrative case studies.
+**What kind of evidence:** Position and framework paper. It adapts psychometric validity theory, especially Lissitz and Samuelsen's view, and illustrates it with qualitative case studies of GPQA and ImageNet.
 
 **Key claims:**
-- Validity depends on the claim being made, not just the measurement; the same evaluation can support narrow claims while failing to support broad ones.
-- Five forms of validity—content, criterion, construct, external, consequential—are most relevant for AI evaluation, and different claims require different subsets.
-- When the claim's object is a directly measurable criterion matching the measurement, construct and criterion validity are trivially satisfied; content and external validity suffice.
-- When the claim's object is a construct (e.g., "reasoning"), construct validity is essential, requiring structural, convergent, and discriminant evidence.
-- A nomological network mapping constructs to observables is necessary for validating construct claims but is largely absent in current AI evaluation.
-- Imperfect measurements can still support well-scoped claims; rejecting evaluations outright when some validity criteria fail loses useful information.
+- Validity belongs to a claim, not to a test. One benchmark can support narrow claims validly and broad claims invalidly. Low validity for a broad construct does not make the measurement useless.
+- The evidence required grows with the gap between what is measured and what the claim is about.
+- The framework foregrounds five forms of validity: content, criterion (predictive and concurrent), construct (structural, convergent and discriminant), external, and consequential. Each form comes with typical risks, investigation tools and evidence exemplars.
+- Which validity forms need real work depends on the claim:
+  - If the claim's object is the measured criterion itself, construct and criterion validity are trivially satisfied, and content and external validity matter most.
+  - If a different criterion is measured, criterion validity becomes central.
+  - If the claim's object is a construct, or criterion validity cannot be shown, construct validity is required, along with a nomological network.
+- Explicit nomological networks for AI constructs are largely missing, and this limits construct-level claims.
+- GPQA has 448 questions. PhD-level experts score 65% (74% after removing clear mistakes), skilled non-experts with web access score 34%, and a GPT-4-based system scores 39%. The authors judge it adequate for claims about multiple-choice accuracy in its three domains, but weak evidence for general reasoning.
 
 **What the advisor should take from it:**
 
 *validity:*
-- Use the three-question decision process: (1) Is the claim's object a criterion or construct? (2) Does the measurement match the claim's object? (3) Is a mediating construct required? The answers determine which forms of validity need evidence.
-- Always establish content and external validity; add criterion validity when the measured object differs from the claimed criterion; add construct validity when a construct is involved.
-- Frame validity as iterative, not a checklist—valid claims can become invalid as contexts or use cases change.
+- Write the intended claim first. Then classify its object as a criterion or a construct, and check whether the measurement *is* that object.
+- Use the paper's per-claim "report card" (claims × five validity forms, rated reasonable / caution / insufficient) to audit benchmark use.
+- Consequential validity is part of the argument. Examples include overgeneralising from high scores and teaching to the test. Benchmarks used as EU AI Act risk thresholds also raise stakes.
+- Scale the evidence bar to how severe the potential harm is. Document go/no-go decisions and the remaining validity gaps.
 
 *constructs:*
-- Distinguish criteria (directly measurable, e.g., "accuracy on physics MCQs") from constructs (abstract, e.g., "reasoning") before selecting evidence types.
-- When validating a construct claim, require structural validity (does the test's internal structure match the construct's subskills?), convergent validity (correlation with other measures of the same construct), and discriminant validity (no correlation with unrelated constructs).
-- Push for explicit nomological networks linking AI constructs to observables; without them, construct claims risk being unfounded.
+- Separate criteria (directly observable, such as accuracy on textbook linear algebra) from constructs (such as reasoning).
+- Construct claims need three kinds of support:
+  - structural evidence, for example factor analysis;
+  - convergence with other measures of the same construct;
+  - discrimination from distinct constructs, such as memorisation versus reasoning.
+- When the measurement and the target sit under different constructs, for example GPQA's scientific reasoning versus medical diagnosis, the links between those constructs must themselves be justified.
 
 *generalization:*
-- External validity must be established whenever the claim must hold in a context different from the measurement context—test across formats, populations, and settings.
-- The conceptual gap between what is measured and what is claimed determines the standard of evidence required; broader gaps demand stronger justification.
+- External validity needs evidence across formats, contexts and populations, for example through stress tests, transfer tests and stratified evaluations. Matching the test's own conditions is not enough.
+- Claims about downstream criteria need predictive evidence. For example, the paper notes GPQA has not been checked against later graduate-exam performance.
+- For the claim that a model can *learn* a task, ImageNet's external validity means retraining and evaluating in new settings, not just transferring already-trained models.
 
 **Caveats:**
-- The five validity forms are selected as "most relevant"; other forms (e.g., face validity) exist and may matter in specific contexts.
-- The framework is theoretical; the case studies illustrate application but do not empirically validate the framework itself.
-- The authors acknowledge nomological networks for AI constructs are largely missing, making construct validity difficult to establish in practice.
+- The framework is conceptual and has not been empirically validated. The report-card ratings are explicitly subjective.
+- The GPQA analysis draws only on evidence in the original GPQA paper.
+- How to build nomological networks is declared out of scope. Treating some validity forms as "trivially satisfied" is a pragmatic stance, and the paper acknowledges that others dispute it, for example Borsboom.
 
-**Category changes:** Added generalization; the paper substantially covers external validity and inferential gaps from scores to broader claims.
+**Category changes:** Added generalization, because external and predictive validity and scoping claims beyond the test are central to the paper. Did not add measurement-models, because factor analysis and IRT are only suggested in passing.

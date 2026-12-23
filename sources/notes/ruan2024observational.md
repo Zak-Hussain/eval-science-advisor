@@ -1,33 +1,35 @@
-# Observational Scaling Laws (Ruan et al., 2024)
+# Observational Scaling Laws and the Predictability of Language Model Performance (Ruan et al., 2024)
 
-**What kind of evidence:** Empirical study with methods paper elements, analyzing ~77 pretrained and ~20 instruction-tuned public models.
+**What kind of evidence:** Empirical methods paper. It fits scaling laws to about 77 public base models from 21 families, uses holdout extrapolation, and preregistered predictions on later models.
 
 **Key claims:**
-- Standard LM benchmarks are low-dimensional: top 3 principal components explain ~97% of variance, with interpretable axes (general, reasoning, programming).
-- These principal capability (PC) measures scale log-linearly with log-training-FLOPs within each model family (R² > 0.9), serving as a cross-family surrogate for compute.
-- "Emergent" capabilities (e.g., 3-digit subtraction, word unscramble) follow smooth sigmoidal curves and are predictable from sub-7B models when using PC measures rather than raw FLOPs.
-- Agentic performance (AgentBench, AgentBoard) is predictable from simple benchmark metrics; programming capability (HumanEval) carries the highest fitted weight.
-- Post-training gains from CoT and Self-Consistency scale predictably; CoT shows stronger scaling than SC, with higher weights on MMLU and HumanEval.
-- As few as 10-20 models selected via V-optimality suffice for accurate scaling predictions.
+- Scores on eight standard benchmarks for these models are low-rank. The top 3 principal components explain about 97% of variance, and PC-1 alone explains nearly 80%. The authors read the PCs as general, reasoning and programming capability.
+- Within each model family, PC-1 is roughly linear in log training FLOPs (R² > 0.9). Families differ mainly in how efficiently they turn compute into these capabilities.
+- A sigmoid of a linear combination of PCs extrapolates from weaker to stronger models better than FLOPs or model size. On four BigBench tasks once labelled "emergent", it gave smooth sigmoids and lower test MSE (e.g. Word Unscramble 4.0e-3 vs 1.3e-2 for FLOPs).
+- Agent benchmark scores (AgentBench, AgentBoard) for GPT-4 and Claude-2 were predicted from models below GPT-3.5. The fitted weights put heavy emphasis on HumanEval.
+- The method predicted gains from chain-of-thought and self-consistency on GSM8K when fit only on models at or below Llama-2-7B compute. Preregistered fits held up reasonably on 20 newer models, including Llama-3.1-405B.
+- Choosing a model subset by a V-optimality design criterion beats random selection. Twelve of 47 models roughly reproduced the full-set post-training analysis.
 
 **What the advisor should take from it:**
 
-*constructs:*
-- A small set of latent capability dimensions (general, reasoning, code) underlies most standard benchmarks, suggesting benchmark batteries are not measuring independent constructs.
-- PC-1 serves as a broad "general capability" factor with high dynamic range across 5 orders of magnitude, unlike single benchmarks that saturate or stay at chance.
-
 *measurement-models:*
-- PCA on a benchmark-by-model matrix extracts latent capability measures that are more robust predictors than raw compute or model size, because they are comparable across heterogeneous model families.
-- A logistic link maps the linear PC combination to normalized downstream accuracy, with an optional floor parameter h.
+- A small factor model over existing leaderboard scores can serve as a cross-family "scale" axis. Use it in place of compute, which is not comparable across families and is unknown for closed models.
+- Treat the number of components as a tunable choice to validate on held-out data. K=3 was most robust here, while 1 or 4 PCs sometimes extrapolated badly.
+- For low-cost efficient testing, use the paper's V-optimal model lists (8–20 models).
+- PC-1 has wider dynamic range than any single benchmark, which tends to saturate or sit at chance at one end of the scale.
 
 *generalization:*
-- Fit scaling laws on weak models (FLOPs ≤ Llama-2-7B) and extrapolate to stronger ones; PC measures yield lower MSE than compute baselines on holdout and preregistered future models (Llama-3.1-405B, Qwen2-72B).
-- Sigmoidal curves predict transition points for "emergent" tasks, reframing discontinuity as an artifact of low resolution.
+- Forecast how an eval or intervention will behave on future, stronger models with weak-to-strong holdouts. Fit preprocessing such as PCA and imputation on the training split only.
+- Preregister fitted functional forms so that later models give a genuine test of out-of-sample prediction.
+- Apparent "emergence" may be an artefact of having few data points. Denser sampling across families can reveal a predictable sigmoid.
+- Fitted weights mapped back to benchmarks show which base skills drive a target score. This is useful when judging what a new eval actually tracks (a hypothesis only, not causal evidence).
 
-*validity:*
-- Claims of emergence are sensitive to the number of data points and metric choice; high-resolution scaling analyses reveal smooth transitions.
-- Single benchmarks have limited dynamic range (saturation or chance-level), threatening construct validity at the extremes.
+**Caveats:**
+- Holdout choices were adjusted per task. Arithmetic tasks used a quarter of the default cutoff with GSM8K removed, and the agent test sets contained only a few models. Small test sets, plus these researcher degrees of freedom, weaken the precision claims.
+- The authors acknowledge three limits:
+  - The method does not model benchmark contamination or compute-efficiency differences between models within a family.
+  - It covers few-shot prompting only, not fine-tuning or heavy inference-time compute.
+  - It does not replace compute scaling laws for pretraining decisions.
+- Fits do not always match. IPA Transliterate deviated from the observed trend, and PC models did worse than size or FLOPs on Persian QA under one cutoff sweep.
 
-**Caveats:** Observational laws are post-training analysis tools, not pretraining optimizers. Assumes no benchmark contamination and homogeneous compute efficiency within families. Prediction accuracy degrades when extrapolating from very few near-chance data points. The approach is validated only on few-shot and basic prompting setups.
-
-**Category changes:** Added constructs and validity: the paper provides evidence about latent capability structure and threats to emergence claims; the suggested measurement-models and generalization are confirmed.
+**Category changes:** none.

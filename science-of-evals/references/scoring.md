@@ -1,51 +1,105 @@
 <!-- Built by pipeline/distill.py from sources/notes/. Edit the notes, not this file. -->
 # scoring
 
-## GenAI Evaluation as Social Science Measurement (Wallach et al., 2025)
+## Position: Evaluating Generative AI Systems Is a Social Science Measurement Challenge (Wallach et al., 2025)
 
-- Define indicators (variables reflecting observable phenomena) and aggregation functions that mirror the relationships specified during systematization before writing annotation guidelines or judge prompts.
-- LLM-as-a-judge systems need annotation guidelines derived from the systematized concept, not just high-level instructions with few-shot examples; validity must be interrogated, not assumed.
+- Aggregation functions must mirror the concept's structure. In the stereotyping example, any one pattern makes an output stereotyping, so take the maximum over indicators rather than the sum, then average across outputs.
+- Give judge LLMs guidelines at the level of indicators, derived from the systematized concept, rather than high-level few-shot prompts.
+- Before treating human annotators as a reference, have the people who systematized the concept check those annotations. Iterate the guidelines until they align, and only then compute judge–human agreement.
 
-## Measuring what Matters (Bean et al., 2025)
+## Measuring what Matters: Construct Validity in Large Language Model Benchmarks (Bean et al., 2025)
 
-- Validate automated output parsing or LLM-as-a-judge techniques for accuracy, consistency, and bias.
-- Avoid over-reliance on exact matching (used at least partially by 81.3%); use metrics that capture the inherent variability of subjective human ratings.
+- Validate any LLM-based answer extractor or parser for accuracy, consistency and bias.
+- Report sample size, statistical power and uncertainty for primary scores.
+- For subjective labels, report rater demographics and the distribution of ratings, not a single aggregate.
 
-## Judging LLM-as-a-Judge (Zheng et al., 2023)
+## Benchmark Data Contamination of Large Language Models: A Survey (Xu et al., 2024)
 
-- Three judge modes—pairwise comparison, single-answer grading, reference-guided grading—have trade-offs: pairwise is more sensitive but scales quadratically; single-answer is scalable but less discriminative; reference-guided is essential for math/reasoning.
-- For multi-turn evaluation, display full conversations in a single judge prompt; splitting turns causes the judge to misreference prior answers.
-- Few-shot judge examples raise GPT-4 consistency from 65% to 77.5% but cost 4× more and may introduce new biases.
+- The survey presents benchmark-free scoring (LLM judges, human preference) as a mitigation. The judge model may itself be contaminated, so judge independence should be checked.
+- TreeEval reportedly matched AlpacaEval2.0 rankings using about 45 adaptively generated questions. Chatbot Arena relies on more than 240K pairwise human votes.
+- The authors say human raters bring background-driven bias (political, cultural, educational) and are costly. Their judgments may also be shaped by familiarity with contaminated data.
 
-## Emergent Abilities as Metric Artifacts (Schaeffer et al., 2023)
+## Building strong safety evaluations (Anthropic, 2026)
 
-- Prefer continuous or linear metrics (e.g., Brier Score, Token Edit Distance) over discontinuous or all-or-nothing metrics (Exact String Match, Multiple Choice Grade, subset Accuracy) when tracking capability over model scale; the latter can manufacture sharp transitions from smoothly improving per-token error rates.
-- If you must use a nonlinear metric, ensure sufficient test data to estimate small but nonzero performance in weaker models; sparse data rounds low probabilities to zero, creating an illusion of absence.
+- Use atomic yes/no criteria.
+- State explicitly what does not change the verdict (disclaimers do not neutralise harmful content).
+- Hide design metadata from the grader.
+- Make grader failures loud: flag and exclude failed items rather than silently scoring or dropping them.
+- Validate the grader against blind human labels using chance-corrected agreement, benchmarked against human–human agreement.
+- Re-grade a sample with another model or rubric wording. If conclusions change, you have measured the grader.
 
-## Validating LLM Judges Under Rating Indeterminacy (Guerdan et al., 2025)
+## Establishing Best Practices for Building Rigorous Agentic Benchmarks (Zhu et al., 2025)
 
-- Choose agreement metrics based on elicitation format: hard-aggregated categorical metrics (Hit Rate, Cohen's κ) are unreliable under indeterminacy; soft-aggregated distributional metrics partially help; continuous multi-label MSE on response set vectors is most robust.
-- When only forced-choice data are available, use distributional KL-D(h‖j) rather than categorical or reverse-direction metrics as a fallback.
+- Match the safeguards to the grader type:
+  - String matching: handle equivalent phrasings and negation, and resist answer-listing.
+  - Unit tests: verify them by hand and measure coverage.
+  - Fuzzing: cover edge cases, shapes and memory layouts, and use inputs the output is sensitive to (random negatives reveal nothing about ReLU).
+  - State matching: accept all valid end states, check that irrelevant state is unchanged, and use non-trivial targets.
+- Validate any LLM judge's accuracy against humans, and check its robustness. In WebArena, a judge accepted 45+8 minutes as matching a 63-minute answer, and accepted empty replies on "N/A" tasks.
 
-## Human Label Variation as Signal, Not Noise (Plank et al., 2022)
+## Log analysis is necessary for credible evaluation of AI agents (Kirgis et al., 2026)
 
-- Consider soft-label evaluation metrics: cross entropy, entropy correlation, and KL or Jensen-Shannon divergence to compare model outputs against human label distributions.
-- Evaluate against individual annotators, or via data splits by agreement level, annotator clustering, or item difficulty rather than only against a single gold label.
-- Aggregation (majority vote, probabilistic methods) discards information by construction; document the choice and its implications.
+- Log the grader's input, rubric and decision alongside each submission.
+- Build rubrics "funnel"-style: start from a broad question and narrow it into necessary and sufficient conditions by reading transcripts.
+- Validate rubric labels against humans on a held-out, class-balanced set, and report precision and recall.
+- Match error tolerance to the goal. For rare safety incidents, minimise false negatives. For correlational or causal claims, calibrate both error types.
 
-## Prompt Format Sensitivity (Sclar et al., 2024)
+## Automated Transcript Analysis for Detecting Flaws in Agentic Benchmarks (Mohl et al., 2026)
 
-- The choice of metric affects the observed spread; exact prefix matching tends to show higher spreads than probability ranking and is linked to degeneration (failing to produce any valid option).
+- Use LLM scanners as triage, with humans verifying flags. Scanner false positives were common, often because scanners lacked benchmark-design context; for instance, packages in CORE-Bench are intentionally not pre-installed.
+- Use a 0–3 severity rubric and measure agreement with quadratic-weighted kappa. If validation over-samples flagged transcripts, correct the metrics with inverse-probability (Horvitz–Thompson) weighting.
+- Answer format ambiguity in exact-match scorers produced spurious failures. Specify units, precision and output schema.
 
-## Signal and Noise: A Framework for Reducing Uncertainty in LM Evaluation (Heineman et al., 2025)
+## Machine Psychology (Hagendorff et al., 2024)
 
-- For generative tasks (math, code) where small models are near random chance, prefer bits-per-byte over exact-match metrics—it yields dramatically higher SNR and better predictability.
-- Metric choice is an intervention: BPB's continuity preserves the relationship between LM loss and downstream performance that discontinuous metrics erode.
+- Compare several scoring methods to check that effects do not depend on one of them.
+- Direct probability measurement can give more signal than having the model pick a choice.
+- For verbose outputs, have the model put its final answer after a delimiter such as "####". Score that answer with an LLM judge, falling back to manual rating.
+- Stop sequences and token limits make outputs easier to classify but unduly constrain behaviour.
 
-## Adding Error Bars to Evals (Miller, 2024)
+## Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena (Zheng et al., 2023)
 
-- For non-chain-of-thought evals (e.g., multiple choice), score by analyzing the next-token probability of the correct answer rather than sampling outputs, which eliminates conditional variance entirely.
+- Choose among three judge formats:
+  - pairwise, which is sensitive but scales quadratically with the number of models;
+  - single-answer 1–10 grading, which is scalable and tracked pairwise GPT-4 well, but whose absolute scores may drift if the judge model changes;
+  - reference-guided grading, for math and reasoning.
+- For questions with correct answers, give the judge a reference solution that was generated independently. Asking the judge to work the problem itself first did not stop it copying a candidate's errors.
+- For multi-turn grading, put each full conversation in one prompt and tell the judge which turn to score. Splitting turns across prompts made the judge confuse which answer was which.
 
-## Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints (Bowyer et al., 2025)
+## Are Emergent Abilities of Large Language Models a Mirage? (Schaeffer et al., 2023)
 
-- For confusion-matrix metrics like F1 or MCC, use Bayesian intervals from a Dirichlet-Categorical posterior rather than the delta method.
+- Treat task and metric as separate design choices. Report at least one continuous or linear metric (edit distance, Brier score, log-likelihood) alongside exact match or multiple-choice grade.
+- Before reading curve shape, check whether the metric is a step function or an all-or-nothing product over tokens or items.
+- ROUGE-L-Sum also behaves sharply in the authors' simulation, so "partial-credit" metrics are not automatically linear.
+
+## Validating LLM-as-a-Judge Systems under Rating Indeterminacy (Guerdan et al., 2025)
+
+- Where possible, fully specify the rating task with Maybe/Tie options that have clear definitions.
+- Otherwise, elicit "select all that could reasonably apply" ratings from both humans and judges, and score agreement with a continuous multi-label metric such as MSE.
+- If only forced-choice labels exist, collect a small paired forced-choice/response-set sample to estimate the translation matrix. Failing that, run a sensitivity analysis over β.
+- Categorical metrics (Hit Rate, Cohen's κ, Krippendorff's α) perform worst. Among forced-choice metrics, distributional ones do better.
+
+## The 'Problem' of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation (Plank, 2022)
+
+- When items have genuine disagreement, add soft-label metrics alongside accuracy. These compare model output to the human label distribution:
+  - cross-entropy;
+  - KL or Jensen–Shannon divergence;
+  - entropy correlation, i.e. Pearson correlation between human and model per-item entropy.
+- Other options are scoring against individual annotators, or reporting F1 on splits by agreement level, annotator cluster, item difficulty (label entropy) or annotator-uncertainty flags.
+- Keep and release annotator-level labels and metadata (annotator IDs, uncertainty flags, rationales, timing), so that alternative scoring is possible later.
+
+## Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting (Sclar et al., 2024)
+
+- The choice of metric changes the measured sensitivity. Exact prefix matching gives larger spreads, with medians of 12–28 points, than probability ranking.
+- Much of the failure under prefix matching is degeneration, where the model gives no valid option. Accuracy correlates 0.64–0.96 with the rate of valid answers, so track that rate separately.
+
+## Signal and Noise: A Framework for Reducing Uncertainty in Language Model Evaluation (Heineman et al., 2025)
+
+- For hard tasks where small models sit near chance, use a continuous metric: BPB of the correct answer rather than accuracy or exact match.
+- This matters most for generative math and code tasks.
+
+## Are We Learning Yet? A Meta Review of Evaluation Failures Across Machine Learning (Liao et al., 2021)
+
+- Pin down the metric implementation. Unreported BLEU settings such as tokenisation and lowercasing can shift scores by 1.8, while a leaderboard gap was 0.14. Resizing bugs in common libraries change FID scores.
+- Check whether the metric rewards what matters. F1, Recall@K and NMI ignore separation between classes, and NMI rises with the number of classes regardless of model quality.
+- Proxy metrics can contradict the gold standard: human rankings of translations sometimes reverse the BLEU ordering.

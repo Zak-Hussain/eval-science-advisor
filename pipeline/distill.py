@@ -1,7 +1,8 @@
 """Distil the source papers into the science-of-evals skill, in three passes.
 
-  notes       one paper's PDF -> sources/notes/<id>.md, written by the model. A paper that
-              already has a note is skipped, so delete a note to regenerate it.
+  notes       one source's text -> sources/notes/<id>.md, written by the model. Sources are PDFs
+              (papers) or .txt files (blog posts). A source that already has a note is skipped,
+              so delete a note to regenerate it.
   references  notes -> science-of-evals/references/<category>.md, with no model. Each file
               collects every note's advice for that category and is rebuilt from scratch on
               every run, so edit the notes, not the reference files.
@@ -9,8 +10,9 @@
               Not written yet (make_skill is a TODO).
 
 Set STEP (and ONLY, to run one paper or category) below, then run the file. The notes step reads
-the PDFs listed in sources/manifest.yaml, so run pipeline/fetch_papers.py first. It also calls
-MODEL through the Hugging Face Inference API, so HF_TOKEN must be set in your environment.
+the articles listed in sources/manifest.yaml, so run pipeline/fetch_papers.py first. It also calls
+MODEL through OpenRouter, so OPENROUTER_API_KEY must be set in your environment. To switch to
+another model, change MODEL.
 
 Run it from anywhere: python pipeline/distill.py
 """
@@ -18,7 +20,8 @@ Run it from anywhere: python pipeline/distill.py
 from pathlib import Path
 import re
 import yaml
-from huggingface_hub import InferenceClient
+import os
+from openai import OpenAI   # OpenRouter's API has the same shape as OpenAI's
 import pymupdf
 from tqdm import tqdm
 
@@ -28,11 +31,12 @@ SKILL_DIR = ROOT / "science-of-evals"   # the folder users install
 # The advisor's seven categories. Notes may use any of them, not only a paper's registry tags.
 CATEGORIES = ["constructs", "validity", "elicitation", "scoring", "reliability", "measurement-models", "generalization"]
 
-# Pin both the model and the provider (the part after ":"). Different providers can serve the
-# same open-weights model with different settings, so pinning the provider keeps runs comparable.
-MODEL = "zai-org/GLM-5.2:deepinfra"   
-MAX_TOKENS = 8000
-CLIENT = InferenceClient()   # reads HF_TOKEN from your environment
+# Pin both the model and the provider that serves it. Different providers can serve the same
+# model with different settings, so pinning the provider keeps runs comparable.
+# Model ids are listed at https://openrouter.ai/models (e.g. "zai-org/glm-5.2" with PROVIDER "deepinfra").
+MODEL = "anthropic/claude-opus-5.5"
+MAX_TOKENS = 16000   # room for the note plus the model's thinking, which counts towards the limit
+CLIENT = OpenAI(base_url="https://openrouter.ai/api/v1", api_key=os.environ["OPENROUTER_API_KEY"])
 
 # --- What to run: edit these ----------------------------------
 STEP = "references"   # "notes", "references" or "skill"
@@ -46,19 +50,23 @@ def load_prompt(name: str, **fields) -> str:
     return template.format(**fields)
 
 
-def pdf_to_text(pdf_path: Path) -> str:
-    """Extract the text of a PDF. Open models on the HF API take text, not PDF files,
-    so figures are lost and tables may come out jumbled."""
-    with pymupdf.open(pdf_path) as doc:
+def source_to_text(source_path: Path) -> str:
+    """Return the text of a source: a .txt file (blog post) is read as is; a PDF's text is extracted.
+    Every model gets the same plain text, so notes from different models are comparable, but a
+    PDF's figures are lost and its tables may come out jumbled."""
+    if source_path.suffix == ".txt":
+        return source_path.read_text()
+    with pymupdf.open(source_path) as doc:
         return "\n".join(page.get_text() for page in doc)
 
 
 def ask_model(prompt: str) -> str:
     """Send one prompt to the model and return the text of the reply."""
-    response = CLIENT.chat_completion(
+    response = CLIENT.chat.completions.create(
         model=MODEL,
         max_tokens=MAX_TOKENS,
         messages=[{"role": "user", "content": prompt}],
+        extra_body={"reasoning": {"effort": "medium"}}, 
     )
     choice = response.choices[0]
 
@@ -93,7 +101,7 @@ def advice_by_category(note: str) -> dict[str, str]:
     return advice
 
 
-def make_note(entry: dict, pdf_path: Path) -> None:
+def make_note(entry: dict, source_path: Path) -> None:
     """Pass 1: one paper -> sources/notes/<id>.md"""
     note_path = ROOT / "sources" / "notes" / f"{entry['id']}.md"
     if note_path.exists():
@@ -105,7 +113,7 @@ def make_note(entry: dict, pdf_path: Path) -> None:
         title=entry["title"],
         categories=", ".join(entry["categories"]),
     )
-    paper = pdf_to_text(pdf_path)
+    paper = source_to_text(source_path)
     text = ask_model(f"<paper>\n{paper}\n</paper>\n\n{prompt}")
 
     note_path.parent.mkdir(parents=True, exist_ok=True)
@@ -168,11 +176,11 @@ if STEP == "notes":
         if ONLY and entry["id"] != ONLY:
             continue
         if entry["id"] not in manifest:
-            print(f"Skipping {entry['id']}: no PDF in the manifest yet")
+            print(f"Skipping {entry['id']}: not fetched yet (not in the manifest)")
             continue
 
         print(f"Processing {entry["id"]}")
-        make_note(entry, ROOT / manifest[entry["id"]]["pdf_path"])
+        make_note(entry, ROOT / manifest[entry["id"]]["article_path"])   # a .pdf or a .txt
 
 elif STEP == "references":
     for category in CATEGORIES:

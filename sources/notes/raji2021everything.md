@@ -1,32 +1,37 @@
-# The “Everything in the Whole Wide World” Benchmark (Raji et al., 2021)
+# AI and the Everything in the Whole Wide World Benchmark (Raji et al., 2021)
 
-**What kind of evidence:** Position paper with illustrative case studies.
+**What kind of evidence:** Position paper. It is a critical, historical argument using ImageNet and GLUE/SuperGLUE as case studies and cites others' empirical findings.
 
 **Key claims:**
-- Benchmarks like ImageNet and GLUE are framed as measures of general capabilities (visual understanding, language understanding), but this framing lacks construct validity because datasets are finite, specific, and contextual.
-- Tasks in “general” benchmarks are arbitrarily selected rather than systematically mapped to a construct; GLUE tasks came from an informal survey of ~30 colleagues, not a theory of linguistic competence.
-- Such benchmarks conflate distinct constructs—e.g., linguistic competence with world knowledge and commonsense reasoning—making them invalid as measures of any single capability.
-- Benchmark data is de-contextualized and subjective: 45% of ImageNet images are US-sourced, and GLUE targets specific varieties of English with annotation artifacts.
-- Aggregate performance on “general” benchmarks can mask disparate failures on minority subgroups, enabling unsafe deployment justification.
-- The Common Task Framework was built for tightly scoped practical tasks; extending it to abstract “general” performance subverts its purpose.
+- Benchmarks framed as measuring "general" capabilities, such as visual understanding or language understanding, have a construct validity problem. A finite, specific dataset cannot represent such open-ended constructs.
+- Task selection is ad hoc rather than theory-driven.
+  - GLUE's tasks came from about 30 proposals gathered by informal survey. They were filtered by practical criteria such as licensing and headroom.
+  - GLUE's tasks are 2 single-sentence, 2 similarity/paraphrase and 4 inference tasks. They omit pragmatics and negation handling.
+  - ImageNet's classes were adopted largely wholesale from the WordNet hierarchy.
+- GLUE conflates linguistic competence with open-ended world knowledge. As text-only, it cannot test grounding or modelling of the interlocutor.
+- "General" benchmarks are culturally narrow. Shankar et al. found about 45% of ImageNet images came from the US and over 60% from a few Western countries. Only 1% came from China and 1.2% from India.
+- Aggregate scores across tasks or groups can hide failures. Metrics with the same range need not mean the same thing across domains, and averaging can mask poor performance on subgroups.
+- The Common Task Framework was designed for tightly scoped practical tasks such as speech recognition and machine translation. Stretching it to abstract "general" tasks invites hype, for example vendor claims that SuperGLUE results mark progress toward general AI.
 
 **What the advisor should take from it:**
 
 *constructs:*
-- Define constructs narrowly before benchmarking; “general-purpose” capability labels are too vague to operationalize in a single dataset.
-- Avoid merging distinct constructs (e.g., linguistic form vs. world knowledge) under one benchmark without justifying why they should be measured together.
-- Ground task selection in a theory of the target construct, not convenience or availability of data.
+- Define the construct for a concrete, scoped and contextualised task. Avoid vague capability labels; "general language understanding" is not a measurable target as stated.
+- Choose subtasks systematically, from a theory of the capability or a map of the problem space, rather than by convenience.
+- Keep distinct abilities separate rather than bundling them under one score, such as linguistic competence versus world knowledge.
 
 *validity:*
-- Treat construct validity as a design task: ask whether the data, metric, and methodology actually represent the claimed capability, not just whether they produce reproducible scores.
-- Scrutinize the gap between benchmark scores and real-world deployment claims; SOTA on a general benchmark does not support claims about deployment readiness or AGI progress.
-- Use disaggregated analysis to check whether aggregate scores hide failures on specific subgroups—especially when benchmarks justify commercial deployment.
-- Document the subjective, culturally-situated limitations of the dataset rather than presenting it as neutral.
+- Check whether the claims made from a score exceed what the dataset's design supports. Claims often grow through community use and marketing beyond what the creators intended.
+- Document the dataset's perspective, its sources and the labelling choices. Treat undisclosed subjectivity as a threat to validity.
+- To probe the claims, add designed test suites, adversarial minimal pairs, ablations and error analysis.
 
 *generalization:*
-- Do not assume benchmark coverage matches deployment scope: evaluate geographic, temporal, and demographic alignment between the test set and the intended application context.
-- Resist extrapolating from benchmark scores to out-of-context applications; the paper cites cases where firms cited benchmark performance as evidence of broad technical achievement.
+- Leaderboard success does not predict deployment performance. Interrogate whether the test domain, population and culture match the deployment context.
+- Report disaggregated results on socially salient slices alongside aggregates.
+- Recognise that "fixing" coverage by adding more categories is not a solution. The authors note annotation quality limits scale, so the scope claim itself must narrow.
 
-**Caveats:** Conceptual argument supported by illustrative examples, not systematic empirical measurement. Analysis centers on two case studies (ImageNet, GLUE); applicability to other benchmark types (e.g., RL environments) is acknowledged but not explored. Proposed alternatives (test suites, audits, ablation) are surveyed briefly without validation of effectiveness.
+**Caveats:**
+- The paper is argumentative rather than empirical. Its quantitative evidence is drawn from cited studies, and the case studies are limited to ImageNet and GLUE/SuperGLUE.
+- It offers no formal validity framework or test for when a benchmark is valid. The proposed alternatives are sketched only briefly, in an appendix.
 
-**Category changes:** Added generalization: the paper substantially discusses coverage limits and deployment mismatch; dropped elicitation, scoring, reliability, and measurement-models as they are not addressed.
+**Category changes:** Added generalization: the paper substantially addresses coverage, cultural scope and the gap between benchmark scores and deployment claims.

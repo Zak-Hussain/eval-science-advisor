@@ -222,9 +222,8 @@ __marimo__/
 # macOS
 .DS_Store
 
-# Downloaded paper PDFs
-/sources/pdfs/
-
-random.md
+# Downloaded articles (PDFs and blog-post text)
+/sources/articles/
 
 /evaluation/to_improve.md
+.vscode/

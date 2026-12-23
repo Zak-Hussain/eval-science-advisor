@@ -17,6 +17,7 @@
   url: https://arxiv.org/abs/2502.00561
   published: 2025-02-01
   categories: [constructs, validity]
+  allow_fetch: true
   # ICML 2025 acceptance not confirmed (arXiv page lists no venue)
 
 - id: voudouris2026measuring
@@ -25,6 +26,7 @@
   url: https://arxiv.org/abs/2603.00063
   published: 2026-02-10
   categories: [constructs, measurement-models, elicitation, generalization]
+  allow_fetch: true
 
 - id: harding2024capability
   title: "What Is It for a Machine Learning Model to Have a Capability?"
@@ -32,6 +34,7 @@
   url: https://arxiv.org/abs/2405.08989
   published: 2024-05-14
   categories: [constructs, elicitation]
+  allow_fetch: true
   # forthcoming in British Journal for the Philosophy of Science (per arXiv page)
 
 - id: raji2021everything
@@ -40,7 +43,17 @@
   url: https://arxiv.org/abs/2111.15366
   published: 2021
   categories: [constructs, validity]
+  allow_fetch: true
   # venue (NeurIPS 2021 Datasets & Benchmarks) not verified
+
+- id: jarviniemi2026propensity
+  title: "Propensity Inference: Environmental Contributors to LLM Behaviour"
+  authors: "Järviniemi, O., Makins, O., Merizian, J., et al."
+  url: https://arxiv.org/abs/2604.21098
+  published: 2026-04-22
+  categories: [constructs, measurement-models, reliability, validity]
+  allow_fetch: true
+  # CC BY 4.0. Varies 12 environmental factors (6 strategic, 6 non-strategic) across 23 models and 11 eval environments; Bayesian GLMs for effect sizes, safeguards against circular analysis. Strategic and non-strategic factors contribute roughly equally. Venue not verified (arXiv page lists none)
 
 # --- validity ------------------------------------------------------------------
 
@@ -50,6 +63,7 @@
   url: https://doi.org/10.1037/0003-066X.50.9.741
   published: 1995
   categories: [validity, constructs]
+  allow_fetch: false
   # American Psychologist 50(9):741-749
 
 - id: kane2013validating
@@ -58,6 +72,7 @@
   url: https://doi.org/10.1111/jedm.12000
   published: 2013
   categories: [validity, generalization]
+  allow_fetch: false
   # Journal of Educational Measurement 50(1):1-73. 73 pages; excerpts (roughly sections 1-5) suffice
 
 - id: salaudeen2025measurement
@@ -66,6 +81,7 @@
   url: https://arxiv.org/abs/2505.10573
   published: 2025-05-13
   categories: [validity, constructs]
+  allow_fetch: true
   # NeurIPS 2025 venue seen only in search results, not confirmed
 
 - id: bean2025measuring
@@ -74,6 +90,7 @@
   url: https://arxiv.org/abs/2511.04703
   published: 2025-11-03
   categories: [validity, constructs, scoring]
+  allow_fetch: true
 
 - id: xu2024contamination
   title: "Benchmark Data Contamination of Large Language Models: A Survey"
@@ -81,6 +98,7 @@
   url: https://arxiv.org/abs/2406.04244
   published: 2024-06-06
   categories: [validity]
+  allow_fetch: true
   # no newer (2025-2026) contamination survey was checked; may be superseded
 
 - id: anthropic2026safety
@@ -89,7 +107,35 @@
   url: https://www.anthropic.com/research/building-strong-safety-evaluations
   published: 2026-11-13
   categories: [validity, constructs, scoring, generalization]
+  allow_fetch: true
   # practitioner guidance; blog post, not peer-reviewed. Covers construct validity for safety evals, multi-turn rubric-scored designs, grader calibration against human labels, preregistration, uncertainty reporting
+
+- id: zhu2025agentic
+  title: "Establishing Best Practices for Building Rigorous Agentic Benchmarks"
+  authors: "Zhu, Y., Jin, T., Pruksachatkun, Y., et al."
+  url: https://arxiv.org/abs/2507.02825
+  published: 2025-07-03
+  categories: [validity, scoring, reliability]
+  allow_fetch: true
+  # Agentic Benchmark Checklist (ABC). Venue not verified (arXiv page lists none)
+
+- id: kirgis2026logs
+  title: "Log analysis is necessary for credible evaluation of AI agents"
+  authors: "Kirgis, P., Kapoor, S., Rabanser, S., et al."
+  url: https://arxiv.org/abs/2605.08545
+  published: 2026-05-08
+  categories: [validity, elicitation, scoring, generalization]
+  allow_fetch: true
+  # CC BY 4.0. Taxonomy of credibility threats found via agent log analysis + principles; tau-Bench Airline case study (pass^5 under-elicited by nearly 50%). Venue not verified (arXiv page lists none)
+
+- id: mohl2026transcripts
+  title: "Automated Transcript Analysis for Detecting Flaws in Agentic Benchmarks"
+  authors: "Mohl, J., Gardner-Challis, N., Dubois, M., et al."
+  url: https://arxiv.org/abs/2607.27518
+  published: 2026-07-29
+  categories: [validity, scoring]
+  allow_fetch: true
+  # CC BY 4.0. Preprint, 49 pages. LLM "scanners" for four benchmark validity flaws (ground-truth access, tool failure, guessing vulnerability, answer-format ambiguity), validated against human labels on Inspect Evals; found verified issues in five widely used benchmarks but missed some cases
 
 # --- elicitation ---------------------------------------------------------------
 
@@ -99,15 +145,17 @@
   url: https://www.apolloresearch.ai/science/we-need-a-science-of-evals
   published: 2024-01-22
   categories: [elicitation, validity]
+  allow_fetch: true
   # cross-cutting framing piece; blog post, not peer-reviewed
 
-- id: hagendorff2026machine
-  title: "Machine psychology for language models"
+- id: hagendorff2023machine
+  title: "Machine Psychology"
   authors: "Hagendorff, T., Dasgupta, I., Binz, M., et al."
-  url: https://doi.org/10.1126/sciadv.aec1912
-  published: 2026-10-28
+  url: https://arxiv.org/abs/2303.13988
+  published: 2023-03-24
   categories: [elicitation, constructs, validity]
-  # Science Advances 12(44):eaec1912 (online 2026-10-28; issue 2026-10-30). Earlier version: arXiv:2303.13988 ("Machine Psychology")
+  allow_fetch: true
+  # arXiv preprint (latest v6, 2024-08-08). Published later, revised, as "Machine psychology for language models", Science Advances 12(44):eaec1912 (https://doi.org/10.1126/sciadv.aec1912; online 2026-10-28). Using the arXiv version because the publisher's licence could not be checked
 
 - id: greenblatt2024password
   title: "Stress-Testing Capability Elicitation With Password-Locked Models"
@@ -115,6 +163,7 @@
   url: https://arxiv.org/abs/2405.19550
   published: 2024-05-29
   categories: [elicitation]
+  allow_fetch: true
 
 - id: metr2024elicitation
   title: "Guidelines for capability elicitation"
@@ -122,6 +171,7 @@
   url: https://metr.org/blog/2024-03-15-guidelines-for-capability-elicitation/
   published: 2024-03-15
   categories: [elicitation]
+  allow_fetch: true
   # practitioner guidance; a newer METR revision (2025-2026) was not checked
 
 - id: needham2025awareness
@@ -130,6 +180,7 @@
   url: https://arxiv.org/abs/2505.23836
   published: 2025-05-28
   categories: [elicitation, validity]
+  allow_fetch: true
 
 # --- scoring -------------------------------------------------------------------
 
@@ -139,6 +190,7 @@
   url: https://arxiv.org/abs/2306.05685
   published: 2023-06-09
   categories: [scoring]
+  allow_fetch: true
   # NeurIPS 2023 Datasets & Benchmarks
 
 - id: schaeffer2023mirage
@@ -147,6 +199,7 @@
   url: https://arxiv.org/abs/2304.15004
   published: 2023-04-28
   categories: [scoring, constructs, generalization]
+  allow_fetch: true
   # NeurIPS 2023
 
 - id: guerdan2025indeterminacy
@@ -155,6 +208,7 @@
   url: https://arxiv.org/abs/2503.05965
   published: 2025-03-07
   categories: [scoring, validity, reliability]
+  allow_fetch: true
   # NeurIPS 2025
 
 - id: plank2022variation
@@ -163,6 +217,7 @@
   url: https://arxiv.org/abs/2211.02570
   published: 2022-11-04
   categories: [scoring, reliability]
+  allow_fetch: true
   # EMNLP 2022 main (2022.emnlp-main.731)
 
 # --- reliability ---------------------------------------------------------------
@@ -173,6 +228,7 @@
   url: https://arxiv.org/abs/2310.11324
   published: 2023-10-17
   categories: [reliability, elicitation]
+  allow_fetch: true
   # ICLR 2024 (per arXiv comments field)
 
 - id: heineman2025signal
@@ -181,6 +237,7 @@
   url: https://arxiv.org/abs/2508.13144
   published: 2025-08-18
   categories: [reliability, measurement-models, generalization]
+  allow_fetch: true
   # NeurIPS 2025 poster (per conference listing)
 
 - id: northcutt2021labelerrors
@@ -189,6 +246,7 @@
   url: https://arxiv.org/abs/2103.14749
   published: 2021
   categories: [reliability, validity]
+  allow_fetch: true
   # NeurIPS 2021 Datasets & Benchmarks
 
 - id: meyer2026profiles
@@ -197,6 +255,7 @@
   url: https://arxiv.org/abs/2606.20205
   published: 2026-06-18
   categories: [reliability, validity, constructs]
+  allow_fetch: true
 
 # --- measurement-models --------------------------------------------------------
 
@@ -204,8 +263,10 @@
   title: "Evaluation Examples are not Equally Informative: How should that change NLP Leaderboards?"
   authors: "Rodriguez, P., Barrow, J., Hoyle, A. M., et al."
   url: https://doi.org/10.18653/v1/2021.acl-long.346
+  pdf_url: https://aclanthology.org/2021.acl-long.346.pdf
   published: 2021
   categories: [measurement-models, reliability]
+  allow_fetch: true
   # ACL-IJCNLP 2021
 
 - id: maiapolo2024tinybenchmarks
@@ -214,6 +275,7 @@
   url: https://arxiv.org/abs/2402.14992
   published: 2024
   categories: [measurement-models, reliability]
+  allow_fetch: true
   # venue (ICML 2024) not verified
 
 - id: burnell2023structure
@@ -222,6 +284,7 @@
   url: https://arxiv.org/abs/2306.10062
   published: 2023
   categories: [measurement-models, constructs]
+  allow_fetch: true
   # venue not verified
 
 - id: zhou2025generalscales
@@ -230,6 +293,7 @@
   url: https://arxiv.org/abs/2503.06378
   published: 2025-03-09
   categories: [measurement-models, generalization, constructs]
+  allow_fetch: true
 
 - id: hofmann2025fluid
   title: "Fluid Language Model Benchmarking"
@@ -237,6 +301,7 @@
   url: https://arxiv.org/abs/2509.11106
   published: 2025-09-14
   categories: [measurement-models, reliability, validity]
+  allow_fetch: true
   # COLM 2025 (per arXiv comments field). IRT + adaptive item selection; IRT mainly improves validity, dynamic selection mainly reduces variance
 
 - id: mann2026eci
@@ -245,6 +310,7 @@
   url: https://generality.org/blog/posts/what-is-the-eci/
   published: 2026-12-14
   categories: [measurement-models, constructs]
+  allow_fetch: false
   # blog post, not peer-reviewed. Explains Epoch Capabilities Index (https://epoch.ai/eci): 2PL IRT fit on benchmark-level scores ("benchmark response theory") over an incomplete model x benchmark matrix; scale is arbitrary (anchored Claude 3.5 Sonnet=130, GPT-5=150); claims non-saturation and cross-model comparability; flags unidimensionality as an open question
 
 # --- generalization ------------------------------------------------------------
@@ -255,6 +321,7 @@
   url: https://arxiv.org/abs/2411.00640
   published: 2024-11-01
   categories: [generalization, reliability]
+  allow_fetch: true
 
 - id: burnell2023reporting
   title: "Rethink reporting of evaluation results in AI"
@@ -262,6 +329,7 @@
   url: https://doi.org/10.1126/science.adf6369
   published: 2023-04-14
   categories: [generalization, constructs, validity]
+  allow_fetch: false
   # Science 380(6641):136-138
 
 - id: ruan2024observational
@@ -270,14 +338,17 @@
   url: https://arxiv.org/abs/2405.10938
   published: 2024-05-17
   categories: [generalization, measurement-models]
+  allow_fetch: true
   # NeurIPS 2024 (per conference listing; arXiv page shows no venue)
 
 - id: liao2021learning
   title: "Are We Learning Yet? A Meta Review of Evaluation Failures Across Machine Learning"
   authors: "Liao, T., Taori, R., Raji, I. D., et al."
   url: https://datasets-benchmarks-proceedings.neurips.cc/paper/2021/hash/757b505cfd34c64c85ca5b5690ee5293-Abstract-round2.html
+  pdf_url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/757b505cfd34c64c85ca5b5690ee5293-Paper-round2.pdf
   published: 2021
   categories: [generalization, validity]
+  allow_fetch: true
   # NeurIPS 2021 Datasets & Benchmarks
 
 - id: bowyer2025clt
@@ -286,4 +357,5 @@
   url: https://arxiv.org/abs/2503.01747
   published: 2025
   categories: [generalization, reliability]
+  allow_fetch: true
   # ICML 2025, PMLR 267:81143-81184 (https://proceedings.mlr.press/v267/bowyer25a.html)

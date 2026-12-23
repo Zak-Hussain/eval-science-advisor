@@ -1,14 +1,15 @@
 """Check that the distilled markdown (notes, references, SKILL.md) does not copy the source papers.
 
 Every passage (a paragraph or a bullet) in the markdown is compared against the text of every
-PDF in sources/pdfs/, using overlapping runs of N words ("shingles"). Two things get flagged:
+article (PDF or .txt) in sources/articles/, using overlapping runs of N words ("shingles"). Two things get flagged:
 
   VERBATIM  the passage shares a long run of consecutive words with one paper
   CLOSE     a large share of the passage's N-word runs appear in one paper, even if broken up
             by small edits (a sign of close paraphrase: same sentences, a few words swapped)
 
 Comparison ignores case, punctuation, markdown formatting, and line-break hyphenation in the PDFs.
-Headings (mostly paper titles) and short "quoted" spans (attributed quotations) are not checked.
+Headings (mostly paper titles), the titles of registry papers anywhere in the text, and short
+"quoted" spans (attributed quotations) are not checked.
 Every passage is checked against every paper, not only the paper its note is about, because the
 reference files and SKILL.md draw on many papers.
 
@@ -24,7 +25,7 @@ import pymupdf
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
-PDF_DIR = ROOT / "sources" / "pdfs"
+ARTICLES_DIR = ROOT / "sources" / "articles"
 MD_FILES = (
     sorted((ROOT / "sources" / "notes").glob("*.md"))
     + sorted((ROOT / "science-of-evals" / "references").glob("*.md"))
@@ -76,20 +77,41 @@ def drop_short_quotes(text: str) -> str:
     return re.sub(r"[\"“]([^\"”\n]+)[\"”]", replace, text)
 
 
+def drop_titles(words: list[str], titles: list[list[str]]) -> list[str]:
+    """Replace every occurrence of a registry title in the (tokenized) passage with a placeholder word.
+    Notes name papers by their full titles, which appear word for word in the papers themselves,
+    so a long title alone would otherwise be flagged as a verbatim run."""
+    result, i = [], 0
+    while i < len(words):
+        for title in titles:   # longest first, so a title that contains another is removed whole
+            if words[i:i + len(title)] == title:
+                # The placeholder matches no paper, so the words either side can't join into one run.
+                result.append("titleremoved")
+                i += len(title)
+                break
+        else:
+            result.append(words[i])
+            i += 1
+    return result
+
+
 def shingles(words: list[str]) -> list[tuple[str, ...]]:
     return [tuple(words[i:i + N]) for i in range(len(words) - N + 1)]
 
 
 def load_papers() -> dict[str, list[str]]:
-    """{registry id (or PDF file name if not in the manifest): words of the paper}"""
+    """{registry id (or file name if not in the manifest): words of the paper}"""
     manifest = yaml.safe_load((ROOT / "sources" / "manifest.yaml").read_text()) or {}
-    id_by_pdf = {Path(info["pdf_path"]).name: paper_id for paper_id, info in manifest.items()}
+    id_by_file = {Path(info["article_path"]).name: paper_id for paper_id, info in manifest.items()}
 
     papers = {}
-    for pdf_path in sorted(PDF_DIR.glob("*.pdf")):
-        with pymupdf.open(pdf_path) as doc:
-            text = "\n".join(page.get_text() for page in doc)
-        papers[id_by_pdf.get(pdf_path.name, pdf_path.name)] = tokenize(text)
+    for article_path in sorted(ARTICLES_DIR.glob("*.pdf")) + sorted(ARTICLES_DIR.glob("*.txt")):   # .txt: blog posts
+        if article_path.suffix == ".txt":
+            text = article_path.read_text()
+        else:
+            with pymupdf.open(article_path) as doc:
+                text = "\n".join(page.get_text() for page in doc)
+        papers[id_by_file.get(article_path.name, article_path.name)] = tokenize(text)
     return papers
 
 
@@ -138,7 +160,10 @@ def check_passage(words: list[str], index: dict) -> dict | None:
 
 papers = load_papers()
 if not papers:
-    raise FileNotFoundError(f"No PDFs in {PDF_DIR.relative_to(ROOT)}; run pipeline/fetch_papers.py first.")
+    raise FileNotFoundError(f"No articles in {ARTICLES_DIR.relative_to(ROOT)}; run pipeline/fetch_papers.py first.")
+
+registry = yaml.safe_load((ROOT / "sources" / "registry.yaml").read_text())
+titles = sorted((tokenize(entry["title"]) for entry in registry), key=len, reverse=True)
 
 index = defaultdict(set)   # shingle -> ids of the papers containing it
 for paper_id, words in papers.items():
@@ -154,7 +179,7 @@ flagged = []
 for md_path in MD_FILES:
     for passage in passages(md_path.read_text()):
         n_passages += 1
-        match = check_passage(tokenize(drop_short_quotes(passage)), index)
+        match = check_passage(drop_titles(tokenize(drop_short_quotes(passage)), titles), index)
         if match:
             flagged.append((md_path, passage, match))
 

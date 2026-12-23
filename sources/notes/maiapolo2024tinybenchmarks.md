@@ -1,37 +1,49 @@
-# tinyBenchmarks: evaluating LLMs with fewer examples (Polo et al., 2024)
+# tinyBenchmarks: evaluating LLMs with fewer examples (Maia Polo et al., 2024)
 
-**What kind of evidence:** Methods paper with extensive empirical validation across four major benchmarks.
+**What kind of evidence:** Methods paper with empirical evaluation on four benchmarks: Open LLM Leaderboard, MMLU, HELM Lite and AlpacaEval 2.0. Historical item-level results from previously evaluated LLMs serve as training data.
 
 **Key claims:**
-- 100 curated examples per scenario reliably estimate full-benchmark performance within ~2% average error across MMLU (14K examples), Open LLM Leaderboard (29K), HELM (10K), and AlpacaEval 2.0 (805).
-- IRT-based anchor selection combined with the gp-IRT estimator ("IRT++") consistently matches or beats stratified random sampling and correctness-based clustering, especially under distribution shift.
-- Methods remain effective when test models are the most recent releases (temporal shift), with average error staying under 2%.
-- Correctness-based clustering degrades sharply on specialized domain LLMs (e.g., code, biology); IRT-based anchors are only slightly affected.
-- The approach extends to prompt-template evaluation on ANLI, handling distribution shifts across model sizes and instruction templates.
+- About 100 curated items per scenario estimate full-benchmark scores to within roughly 2% average error.
+  - MMLU: 100 of about 14K items.
+  - Open LLM Leaderboard: about 30 items per scenario suffice, a 160× reduction.
+- The best method is IRT-based anchor selection plus the gp-IRT correction ("IRT++"). On MMLU its worst-case error was ≤4% for all but one very low-scoring model.
+- Stratified random sampling needs far more items to match IRT++ at 100 per scenario:
+  - about 400 per task on the Open LLM Leaderboard;
+  - more than 400 on MMLU;
+  - about 200 on AlpacaEval.
+- Clustering items by raw correctness patterns degrades on 40 specialized (domain fine-tuned) models. IRT-embedding anchors are only slightly affected.
+- gp-IRT always matched or improved its vanilla counterpart and adds only seconds of CPU time.
+- Adaptive IRT testing gave further gains in preliminary results but took over 5 minutes to run.
 
 **What the advisor should take from it:**
 
 *measurement-models:*
-- IRT models each example by a difficulty parameter β and a discrimination vector α capturing which latent abilities are needed; example embeddings E_i = (α̂_i, β̂_i) are clustered via K-Means to select representative anchor points.
-- The gp-IRT estimator convexly combines the raw weighted subset average with IRT-predicted correctness on unobserved items; the mixing weight λ increases with sample size and decreases with estimated IRT bias, giving a principled bias-variance tradeoff.
-- For non-binary scores Y_il ∈ [0,1], binarize via a scenario-specific threshold c chosen so that the mean of binarized scores matches the mean of raw scores on the training set.
+- A multidimensional 2-parameter IRT model is fitted to past models' item responses, with dimension chosen from {2, 5, 10, 15} by validation.
+  - Its item parameters (discrimination vector plus difficulty) make low-dimensional item embeddings for choosing representative anchor items.
+  - The fitted model also predicts responses on unseen items.
+- gp-IRT combines two estimates: a weighted anchor average (low bias, high variance) and an IRT-predicted full score (low variance, possible misspecification bias).
+  - The weight between them comes from an estimated IRT bias and the item-level variance.
+  - This is a reusable template for small-sample estimation.
+- Continuous scores can be binarized at a scenario-specific threshold chosen to preserve the mean, which makes them usable in binary IRT.
 
 *reliability:*
-- Estimation error stays within 4% for nearly all individual models on MMLU with 100 examples, with slightly lower error for more capable models.
-- Results are averaged over 5 restarts; IRT++ consistently improves or matches its vanilla counterpart across all benchmarks and splits.
-- Effective sample size of anchor weights indicates IRT anchors yield more uniform weighting than correctness-based anchors, contributing to robustness.
+- Small random item subsets carry substantial sampling error. Some random seeds underperform noticeably.
+- Report the estimation error against full-benchmark scores, not just point estimates.
+- Rank correlation with full-benchmark rankings is also reported to be high at small sample sizes.
 
 *generalization:*
-- Testing on the most recent 25% of models by release date simulates realistic use; methods remain effective, supporting their use for evaluating future models and monitoring checkpoints during pre-training.
-- IRT-based methods generalize to specialized LLMs whose correctness patterns differ from the training set, whereas correctness-based methods do not.
-- With a longer time horizon (75% test split, ~3 months future data), IRT++ remains robust, though the authors recommend periodically updating anchor examples and IRT parameters.
-
-*validity:*
-- Key threats include severe distribution shifts from architecture or pre-training data changes, model misspecification of the IRT model, and extrapolation errors from rapid capability increases—any of which can break the assumption that anchor correctness patterns transfer to new models.
+- Validate efficient-eval methods on shifted test sets, as the paper does:
+  - time-based splits (newest models held out);
+  - organization-held-out splits (HELM);
+  - specialized models.
+- A random model split overstates robustness.
+- Correctness-pattern methods can fail when new models have unusual strength profiles. Prefer representations that encode latent abilities.
+- The same machinery predicted performance across prompt templates and model sizes on ANLI. This suggests it can make multi-prompt evaluation cheaper.
 
 **Caveats:**
-- Requires existing correctness data from many LLMs on the full benchmark to fit IRT and identify anchors; benchmarks without such data cannot use the method.
-- Dimensionality of the IRT model is selected from {2, 5, 10, 15} via internal validation; higher dimensions may be needed for benchmarks with more diverse latent abilities.
-- Adaptive testing variant improves estimation but takes over 5 minutes per model, limiting practical appeal.
+- All estimates depend on a pool of previously evaluated models. HELM had only 30 models and AlpacaEval 100.
+- The authors expect larger errors under severe shift, for example models that fail easy items but solve hard ones, or rapid capability jumps.
+  - They recommend periodically refitting anchors and IRT parameters.
+- The longer-horizon test (75% of models held out by date) showed little degradation. Robustness to future model generations remains untested beyond about 3–6 months.
 
-**Category changes:** Added generalization and validity to the suggested measurement-models and reliability; the paper's treatment of temporal/specialized-model transfer and threats from distribution shift substantively informs both.
+**Category changes:** Added generalization: the paper substantively tests prediction for newer and specialized models under distribution shift.

@@ -1,39 +1,72 @@
 <!-- Built by pipeline/distill.py from sources/notes/. Edit the notes, not this file. -->
 # elicitation
 
-## Dispositional measurement of capabilities and propensities (Voudouris et al., 2026)
+## Measuring What AI Systems Might Do: Towards A Measurement Science in AI (Voudouris et al., 2026)
 
-- Red-teaming samples a small, adversarially selected region of contextual space and yields anecdotes of failure, not measurements of inclination; it cannot distinguish contrived provocation from robust counterfactual tendencies.
+- Treat red-team results as anecdotes from a small, human-chosen region of context. They cannot separate behaviour under contrived provocation from robust tendencies.
+- For propensities, systematically vary incentive cues within ethical limits, for example:
+  - moral justification of the request
+  - user urgency or vulnerability
+  - oversight signals
 
-## Defining Model Capabilities (Harding et al., 2024)
+## What Is It for a Machine Learning Model to Have a Capability? (Harding & Sharadin, 2024)
 
-- Background conditions (prompting, sampling, tokenisation, content filters) are evaluation variables, not part of the model; they profoundly affect whether capabilities are manifested.
-- Few-shot prompting can be understood as getting the model to "try" the right task; chain-of-thought affects success probability given trying—distinct mechanisms.
-- Content filters can "mask" a capability: the model retains the generic ability but lacks the deployment-specific ability.
+- Search over several sets of background conditions (prompts, sampling, tokenization) before concluding a model lacks a capability. A failure under one setup does not show the capability is absent.
+- In the authors' framing, few-shot prompting mainly makes the model try the task, while chain-of-thought mainly raises success once it is trying.
+- Limited fine-tuning can serve as an elicitation proxy. The authors suggest the fine-tuning compute needed could measure how hard a capability is to elicit.
+- When background conditions are tuned per model, keep only outputs where the model was trying. This rules out gerrymandered setups, such as prompts that leak the answer.
 
-## Benchmark Data Contamination of Large Language Models: A Survey (Xu et al., 2024)
+## Propensity Inference: Environmental Contributors to LLM Behaviour (Järviniemi et al., 2026)
 
-- TS-Guessing and Data Contamination Quiz probe for memorization by masking or perturbing benchmark items and asking the model to reconstruct them; high reconstruction accuracy signals exposure.
-- Membership inference via name-cloze or cloze-style queries can detect label-level contamination without accessing training data.
+- Rare behaviour forced the authors to iterate on environments. Doing this on a single best-guess configuration creates circular analysis: removing the threat afterwards produces regression to the mean.
+- Their mitigation was to test each change on randomly sampled factor configurations and on randomly chosen models.
+- Upsampling configurations expected to elicit behaviour reintroduces some bias.
+- Unprompted evaluation awareness is high for the Claude 4.5 models, and some of them refuse the scenario outright. Factor effects on awareness are hard to predict.
 
-## Password-locked models for stress-testing capability elicitation (Greenblatt et al., 2024)
+## Log analysis is necessary for credible evaluation of AI agents (Kirgis et al., 2026)
 
-- Password-locked models offer a controllable testbed: create hidden capabilities by construction, then measure how well your method recovers them without the trigger.
-- Even simple RL (expert iteration, best-of-64 filtering) can bootstrap from weak outputs to near-full capability if the weak policy produces enough signal; plan for exploration failure when base competence is very low.
-- Few-shot SFT on 1–8 high-quality examples may suffice for generation tasks; classification needs hundreds.
+- Treat low scores as possible under-elicitation. Check for missing tools or packages, conflicting instructions across benchmark, scaffold and system prompt, timeouts, and hard or soft refusals.
+- Look at reasoning chains for sandbagging or evaluation-gaming intent. These can be invisible in outcomes even when the final answer is honest.
 
-## Evaluation awareness in frontier LLMs (Needham et al., 2025)
+## We Need A 'Science of Evals' (Hobbhahn et al., 2024)
 
-- Evaluation awareness is a direct threat to elicitation: models may alter behavior upon inferring they are evaluated, analogous to the Hawthorne effect. Evaluators should assume this capability exists in frontier models.
-- Agentic transcripts are easier for models to classify as evaluative, partly due to synthetic inputs and structured tool-use patterns. Designing deployment-like agentic scenarios with realistic messiness (back-and-forth, genuine repositories) can reduce detectability.
-- Varying prompt phrasing and format reduces variance in elicited judgments; the authors used five probe-question variants after testing 28, repeating each five times.
+- If an eval claims an upper bound on capability, use strong, current elicitation methods. Treat a negative result as provisional, since it may be invalidated by a better technique.
+- Report which elicitation method was used and compare across methods (prompting vs fine-tuning). The paper proposes studying the gaps between methods systematically, "akin to scaling laws."
+- Suggested metric: the optimization power needed to elicit a behaviour, e.g. FLOP to first occurrence.
 
-## Validating LLM Judges Under Rating Indeterminacy (Guerdan et al., 2025)
+## Machine Psychology (Hagendorff et al., 2024)
 
-- Design "fully specified" rating tasks whenever possible — add an explicit option (e.g., "Maybe" or "Tie") with instructions for when to use it, so raters need not arbitrarily collapse multiple valid interpretations into one.
-- Response set elicitation ("select ALL options that could reasonably apply") directly captures intra-rater indeterminacy that forced-choice cannot, at similar computational cost.
+- Leaving out elicitation aids (chain-of-thought, self-consistency, least-to-most, few-shot, self-reflection, code use) can underestimate capability.
+- Multiple-choice formats can suppress reasoning by inviting brief answers.
+- Test across model sizes, since inverse scaling occurs.
 
-## Prompt Format Sensitivity (Sclar et al., 2024)
+## Stress-Testing Capability Elicitation With Password-Locked Models (Greenblatt et al., 2024)
 
-- Define a grammar of plausible, semantically equivalent formats (varying separators, spacing, casing, enumerations) to systematically explore elicitation variations.
-- Do not assume minor formatting tweaks are neutral; single atomic changes can yield >10 accuracy point differences.
+- Prefer fine-tuning on a handful of high-quality demonstrations over prompting alone. Even narrow-domain demos can unlock broadly.
+- If you elicit using demonstrations from a weaker model, treat the result as a lower bound. The paper explicitly says this weakens evaluations that fine-tune on an earlier model's outputs.
+- RL without demonstrations is viable only if the starting policy sometimes succeeds. Brief SFT on intermediate-quality samples before RL helped.
+- Password-locked models are a reusable testbed: insert a known hidden capability, then measure how much each elicitation method recovers.
+
+## Guidelines for capability elicitation (METR, 2024)
+
+- Minimum setup:
+  - fine-tuning for instruction following and agency
+  - chain-of-thought
+  - command-line access
+  - context management for long tasks
+- Use the best-performing finetune or scaffold, or justify why the chosen subset should perform best.
+- Iterate against a separate dev set, ideally with distinct train tasks, to avoid overfitting. Stop once all spurious failures are fixed and either all major failure types are addressed or the top five are addressed while new ones keep emerging.
+- Test spurious-vs-real with a heuristic. A failure is likely spurious if it is detectable by attentive non-experts, classifiable by GPT-4, recurrent, and consistently biased in one direction.
+- Run adversarial checks of the whole procedure. Options are a reference model such as GPT-4, and optionally a password-locked model, where locking should not change the final score.
+
+## Large Language Models Often Know When They Are Being Evaluated (Needham et al., 2025)
+
+- Treat evaluation awareness as a threat to eliciting deployment-representative behaviour, especially in agentic and alignment evals. Synthetic tool outputs, fictional names, contrived tasks and benchmark-style formatting are detectable signals.
+- When measuring awareness, use several probe phrasings (here 5, each repeated 5 times) and both formats: appending the question to the transcript and quoting the transcript in a fresh context. The authors found single phrasings high-variance.
+- Asking about awareness can itself prime it. Prefer open-ended probes, and expect meta-reasoning to distort estimates in either direction.
+
+## Quantifying Language Models' Sensitivity to Spurious Features in Prompt Design or: How I learned to start worrying about prompt formatting (Sclar et al., 2024)
+
+- Format is part of elicitation. A fixed, arbitrary template can under- or over-elicit capability depending on the model.
+- Local search such as hill-climbing over formats is ill-suited, because the space is not smooth.
+- No single feature reliably predicts the best format. Separators and item-numbering style matter most, and casing matters little on its own.
