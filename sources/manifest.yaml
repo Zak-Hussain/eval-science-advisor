@@ -113,3 +113,38 @@ bowyer2025clt:
   version: 3
   pdf_path: sources/pdfs/2503.01747v3.pdf
   fetched: 2026-11-06
+anthropic2026safety:
+  url: https://www.anthropic.com/research/building-strong-safety-evaluations
+  pdf_path: sources/pdfs/anthropic2026safety.txt
+  fetched: 2026-12-23
+apollo2024science:
+  url: https://www.apolloresearch.ai/science/we-need-a-science-of-evals
+  pdf_path: sources/pdfs/apollo2024science.txt
+  fetched: 2026-12-23
+hagendorff2023machine:
+  arxiv_id: '2303.13988'
+  version: 6
+  pdf_path: sources/pdfs/2303.13988v6.pdf
+  fetched: 2026-12-23
+metr2024elicitation:
+  url: https://metr.org/blog/2024-03-15-guidelines-for-capability-elicitation/
+  pdf_path: sources/pdfs/metr2024elicitation.txt
+  fetched: 2026-12-23
+rodriguez2021informative:
+  url: https://aclanthology.org/2021.acl-long.346.pdf
+  pdf_path: sources/pdfs/rodriguez2021informative.pdf
+  fetched: 2026-12-23
+hofmann2025fluid:
+  arxiv_id: '2509.11106'
+  version: 1
+  pdf_path: sources/pdfs/2509.11106v1.pdf
+  fetched: 2026-12-23
+liao2021learning:
+  url: https://datasets-benchmarks-proceedings.neurips.cc/paper_files/paper/2021/file/757b505cfd34c64c85ca5b5690ee5293-Paper-round2.pdf
+  pdf_path: sources/pdfs/liao2021learning.pdf
+  fetched: 2026-12-23
+zhu2025agentic:
+  arxiv_id: '2507.02825'
+  version: 5
+  pdf_path: sources/pdfs/2507.02825v5.pdf
+  fetched: 2026-12-23
