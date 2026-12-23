@@ -1,3 +1,5 @@
+![Eval Science Advisor banner](assets/banner.png)
+
 # Eval Science Advisor
 
 **An open-source agent skill for applying measurement science to AI evaluation.**
@@ -40,11 +42,11 @@ The skill is the [`science-of-evals/`](science-of-evals/) folder.
 
 The skill is distilled from a curated set of papers:
 
-1. **Registry.** [`sources/registry.yaml`](sources/registry.yaml) lists the sources and tags each one with categories. It started as about 10 papers chosen by a domain expert. Claude Opus 5.5 then expanded it to 31 sources, using the `/deep-research` skill. It now holds 38 sources and is regularly updated with hand-picked papers.
+1. **Registry.** [`sources/registry.yaml`](sources/registry.yaml) lists the sources and tags each one with preliminary categories. It contains a mixture of hand-picked articles and additional articles found with the help of Claude Opus 5.5 using the `/deep-research` skill. It now holds 38 sources. 
 2. **Fetching.** [`pipeline/fetch_papers.py`](pipeline/fetch_papers.py) downloads the sources and records what it fetched in [`sources/manifest.yaml`](sources/manifest.yaml). Only sources marked `allow_fetch: true` in the registry are fetched; the flag records a check of the source's licence and terms. 34 of the 38 sources are fetched (29 from arXiv, 2 journal or proceedings PDFs, 3 blog posts). The downloads stay out of the repo.
 3. **Notes.** [`pipeline/distill.py`](pipeline/distill.py) uses an LLM to write one note per source ([`sources/notes/`](sources/notes/)). The notes are written by Claude Opus 5.5 on medium reasoning effort, through OpenRouter.
 4. **References.** The notes are grouped into one reference file per category ([`science-of-evals/references/`](science-of-evals/references/)). The grouping is currently hard-coded. An LLM could do this step instead and add more context.
-5. **Skill.** [`SKILL.md`](science-of-evals/SKILL.md) is generated from the reference files by Claude Opus 5.6 on max reasoning effort.
+5. **Skill.** [`SKILL.md`](science-of-evals/SKILL.md) is generated from the reference files by Claude Opus 5.6 on max reasoning effort using the `/skill-creator` skill. 
 
 The prompts for the LLM steps are in [`pipeline/prompts/`](pipeline/prompts/).
 
