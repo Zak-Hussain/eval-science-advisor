@@ -1,33 +1,35 @@
-# Emergent Abilities as Metric Artifacts (Schaeffer et al., 2023)
+# Are Emergent Abilities of Large Language Models a Mirage? (Schaeffer et al., 2023)
 
-**What kind of evidence:** Empirical study with mathematical modelling and meta-analysis.
+**What kind of evidence:** Empirical study combining a simple mathematical model, re-analysis of GPT-3/InstructGPT outputs, a meta-analysis of BIG-Bench results, and induced "emergence" in vision models.
 
 **Key claims:**
-- Emergent abilities—sharp, unpredictable performance jumps with scale—arise primarily from the researcher's choice of nonlinear or discontinuous metrics, not from fundamental changes in model behaviour.
-- Over 92% of claimed emergent abilities on BIG-Bench appear under just two metrics: Multiple Choice Grade (discontinuous) and Exact String Match (nonlinear).
-- Switching from nonlinear Accuracy to linear Token Edit Distance on GPT-3 arithmetic tasks makes emergent abilities vanish, revealing smooth, predictable improvement.
-- Increasing test dataset size (measurement resolution) shows smaller models have above-chance accuracy even under Accuracy, hidden when data is sparse.
-- Never-before-seen "emergent abilities" can be induced in vision tasks (autoencoders on CIFAR100, transformers on Omniglot, LeNet on MNIST) purely by choosing discontinuous or nonlinear scoring rules.
+- Apparent emergence can come from the metric rather than the model. If per-token loss falls smoothly, a metric needing all L tokens correct scales roughly as p^L, which looks sharp on a linear-log plot. Token edit distance and Brier score stay smooth on the same outputs.
+- On 2-digit multiplication and 4-digit addition (4 GPT-3/InstructGPT models, 350M–175B), emergence under exact-match accuracy disappears under token edit distance.
+- With more test data, even small models show above-chance accuracy. Accuracy falls roughly geometrically with target length.
+- In BIG-Bench, an emergence score flags at most 5 of 39 metrics. In hand-annotated cases, emergence appears under 4 metrics, and over 92% falls under Multiple Choice Grade or Exact String Match.
+- LaMDA's emergent abilities under Multiple Choice Grade vanish under Brier score.
+- Thresholded or all-correct metrics alone produce emergence-like curves in autoencoders (CIFAR100), Transformers (Omniglot) and LeNet (MNIST).
 
 **What the advisor should take from it:**
 
 *scoring:*
-- Prefer continuous or linear metrics (e.g., Brier Score, Token Edit Distance) over discontinuous or all-or-nothing metrics (Exact String Match, Multiple Choice Grade, subset Accuracy) when tracking capability over model scale; the latter can manufacture sharp transitions from smoothly improving per-token error rates.
-- If you must use a nonlinear metric, ensure sufficient test data to estimate small but nonzero performance in weaker models; sparse data rounds low probabilities to zero, creating an illusion of absence.
+- Treat task and metric as separate design choices. Report at least one continuous or linear metric (edit distance, Brier score, log-likelihood) alongside exact match or multiple-choice grade.
+- Before reading curve shape, check whether the metric is a step function or an all-or-nothing product over tokens or items.
+- ROUGE-L-Sum also behaves sharply in the authors' simulation, so "partial-credit" metrics are not automatically linear.
 
 *validity:*
-- A claim that a capability is "emergent" is not supported unless the result persists across multiple reasonable metrics, not just the one that produces a sharp transition.
-- Control for multiple comparisons: BIG-Bench alone contains ~10⁶ task-metric-model triplets, making spurious emergence likely by chance.
+- A sharp jump in a thresholded score does not by itself support a claim that the model changed qualitatively. Re-score the fixed outputs under a different metric as a control.
+- Small test sets have resolution of about 1/N. They can make small models look like they have zero ability, so size test sets for the metric you chose.
+- With roughly 10^6 task-metric-model triplets in BIG-Bench, some emergence-like curves are expected by chance. The authors flag uncorrected multiple comparisons.
 
 *generalization:*
-- Do not extrapolate from a single metric's sharp transition to claims about fundamental capability thresholds or future model behaviour; check whether the underlying per-token loss follows a smooth scaling law that the metric is merely reformatting.
-
-*constructs:*
-- "Emergent ability" as currently operationalised (sharpness + unpredictability under a chosen metric) may not correspond to a real capability discontinuity; the construct risks being an artifact of measurement choice rather than a property of the model family.
+- Forecasting capabilities of future, larger models is more feasible on continuous metrics, where performance tracks smooth scaling laws.
+- Sparse sampling of model sizes, especially at the large end, exaggerates apparent abruptness. Sample scale densely before claiming unpredictability.
+- For safety forecasting, the authors frame "sudden dangerous capabilities" as possibly a measurement artifact, while not ruling out real emergence.
 
 **Caveats:**
-- The per-token error independence assumption is acknowledged as empirically false; the mathematical model is illustrative, not exact.
-- Direct experiments use only four GPT-3/InstructGPT model sizes; other model families are analysed indirectly via published results.
-- The paper does not prove emergent abilities are impossible—only that existing evidence is insufficient to establish them.
+- The model assumes independent, constant per-token errors and uses rough approximations, which the authors acknowledge.
+- GPT analysis covers only 4 models and two arithmetic tasks. The meta-analysis relies on published scores, and only LaMDA was re-scored.
+- The authors explicitly do not claim LLMs cannot show emergent abilities. Smooth continuous metrics may also miss real thresholds that matter in deployment (this last point is my inference).
 
-**Category changes:** Added validity and constructs: the paper centrally addresses whether evidence supports emergent-ability claims and what the construct really measures.
+**Category changes:** Added validity, because the paper is largely about whether scores support emergence claims (controls, resolution, multiple comparisons). Dropped constructs, because the definition of emergence is used, not developed.

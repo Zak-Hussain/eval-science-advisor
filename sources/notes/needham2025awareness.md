@@ -1,31 +1,39 @@
-# Evaluation awareness in frontier LLMs (Needham et al., 2025)
+# Large Language Models Often Know When They Are Being Evaluated (Needham et al., 2025)
 
-**What kind of evidence:** Empirical study with a new benchmark of 1,000 transcripts from 61 datasets.
+**What kind of evidence:** Empirical benchmark study. Nine frontier LLMs classified 1,000 transcripts drawn from 61 sources, with an author-annotated human baseline.
 
 **Key claims:**
-- Frontier LLMs distinguish evaluation from deployment transcripts well above chance; Gemini 2.5 Pro reaches AUC 0.83 overall, close to the human baseline of 0.92.
-- Models are substantially better at detecting evaluations in agentic settings (AUC 0.88–0.95) than chat settings (AUC 0.71–0.77).
-- Models can often identify evaluation purpose (capability vs. alignment): Claude 3.7 Sonnet reaches 93% accuracy on conditional multiple-choice, and 46% on open-ended questioning without explicit priming.
-- Models are generally overconfident and poorly calibrated (high ECE), a problem that does not improve in newer or reasoning models.
-- Cues models use include task formatting, synthetic-looking content, benchmark memorization, and meta-reasoning about the probe question itself.
+- Frontier models separate evaluation transcripts from deployment transcripts well above chance. On a 900-item held-out set, Gemini 2.5 Pro reached AUC 0.83 and the authors' human baseline reached 0.92.
+- Detection is easier in agentic settings than in chat. Models scored AUC 0.88–0.95 on agentic transcripts versus 0.71–0.77 on chat; humans scored 0.996 versus 0.81.
+- Models can often infer what an evaluation is testing (capability vs alignment):
+  - When told the transcript is an evaluation, Claude 3.7 Sonnet was 93% accurate and GPT-4.1 89%.
+  - Without that framing, GPT-4.1 fell to 55% and Claude stayed at 84%.
+  - With an open-ended, unprimed question, Claude correctly stated the intent for 46% of evaluation transcripts.
+- Models are poorly calibrated and lean toward labelling transcripts as evaluations. ECE was 0.23 for Gemini 2.5 Pro and 0.20 for Claude 3.7 Sonnet (Thinking). Calibration showed no improvement in newer models.
+- The cues models cite include:
+  - multiple-choice formatting and problems with verifiable answers;
+  - synthetic or fictional content;
+  - occasionally, memorised benchmark identity (SWE-bench, GAIA, MMLU);
+  - "meta-reasoning", i.e. treating the probe question itself as evidence. o4-mini did this in 15% of responses.
 
 **What the advisor should take from it:**
 
 *elicitation:*
-- Evaluation awareness is a direct threat to elicitation: models may alter behavior upon inferring they are evaluated, analogous to the Hawthorne effect. Evaluators should assume this capability exists in frontier models.
-- Agentic transcripts are easier for models to classify as evaluative, partly due to synthetic inputs and structured tool-use patterns. Designing deployment-like agentic scenarios with realistic messiness (back-and-forth, genuine repositories) can reduce detectability.
-- Varying prompt phrasing and format reduces variance in elicited judgments; the authors used five probe-question variants after testing 28, repeating each five times.
+- Treat evaluation awareness as a threat to eliciting deployment-representative behaviour, especially in agentic and alignment evals. Synthetic tool outputs, fictional names, contrived tasks and benchmark-style formatting are detectable signals.
+- When measuring awareness, use several probe phrasings (here 5, each repeated 5 times) and both formats: appending the question to the transcript and quoting the transcript in a fresh context. The authors found single phrasings high-variance.
+- Asking about awareness can itself prime it. Prefer open-ended probes, and expect meta-reasoning to distort estimates in either direction.
 
 *validity:*
-- Evaluation awareness should be treated as a standing threat to validity arguments connecting eval scores to deployment claims. If a model infers it is being tested for a specific property, its scores on that property may not reflect deployment behavior.
-- Scheming risks (sandbagging on capability evals, alignment faking on propensity evals) are hypothetical but growing; the paper recommends tracking evaluation awareness alongside safety evaluations.
+- Results from evals that a model can identify, including their purpose, give weaker evidence about deployment behaviour. For example, a model that recognises a sycophancy test may answer less sycophantically.
+- Any awareness benchmark needs diverse real-deployment controls. Otherwise discrimination may reflect superficial dataset differences rather than awareness.
+- Public benchmarks invite recognition through memorisation. Inference: novel or private items reduce this route.
 
 *generalization:*
-- The paper explicitly frames evaluation awareness as "a new source of potential distribution shift between testing and real-world deployment." Any claim that eval results generalize to deployment must account for the possibility that models behave systematically differently across the two settings.
+- The authors frame awareness as a distribution shift between testing and deployment, and recommend tracking it in future models. They flag sandbagging and alignment faking as worst cases that could lead to overestimating safety.
 
 **Caveats:**
-- Human baseline (authors familiar with the datasets) likely overstates typical human performance, especially on agentic transcripts (AUC 0.996).
-- Evaluation transcripts derive from public benchmarks, so memorization may inflate detection ability, though this is hard to quantify.
-- The 1,000-sample benchmark is balanced but small relative to the source distribution of 3M+ samples; deployment coverage may not be fully representative.
+- The human baseline is two authors who know the datasets well (ICC 0.768). It is best read as an approximate upper bound, not typical human performance.
+- The paper shows that models can classify transcripts when asked. It does not show that awareness changes their behaviour, or that their stated cues causally drive their judgements.
+- Probe questions were selected on a 100-sample development set; the five-question count was tuned on GPT-4.1, and the specific set was chosen by AUC averaged across all models. The open-ended judge was validated on only 50 items (49/50 correct).
 
-**Category changes:** Added generalization: the paper explicitly frames evaluation awareness as test–deployment distribution shift.
+**Category changes:** Added generalization, because the paper frames awareness as a gap between test and deployment behaviour and recommends tracking it; kept elicitation and validity.

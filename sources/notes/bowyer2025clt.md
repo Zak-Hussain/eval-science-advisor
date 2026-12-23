@@ -1,38 +1,30 @@
-# Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints (Bowyer et al., 2025)
+# Position: Don't Use the CLT in LLM Evals With Fewer Than a Few Hundred Datapoints (Bowyer et al., 2025)
 
-**What kind of evidence:** Position paper with extensive empirical simulations using known ground-truth parameters.
+**What kind of evidence:** Position paper backed by simulation studies of interval coverage, with illustrative error bars on real benchmarks (LangChain tool-use, N=20; AIME 2025 II, N=15).
 
 **Key claims:**
-- CLT-based confidence intervals systematically under-cover for evals with fewer than a few hundred examples; at N=100, 95% CLT intervals achieved only ~92.5% coverage.
-- CLT intervals can collapse to zero width (all questions right/wrong) or extend beyond [0,1], producing nonsensical error bars.
-- Bootstrap intervals also under-cover in small-data settings.
-- Bayesian Beta-Bernoulli credible intervals and Wilson score intervals achieve good coverage even for small N in the IID single-model setting.
-- For clustered data (e.g., multiple questions per passage), only Bayesian methods modelling the clustering achieve correct coverage; no simple frequentist alternative exists.
-- For non-linear metrics (F1, odds ratio), the CLT/delta method performs poorly; Bayesian methods via Dirichlet-Categorical or Beta posteriors work well.
-- Bayesian methods enable direct probabilistic model comparison (P(θA > θB | data)), which frequentist methods cannot provide.
+- With small N, CLT-based ("mean ± 1.96·SE") intervals under-cover. Even at N=100, nominal 95% CLT intervals covered only about 92.5% in the IID Bernoulli simulation.
+- When accuracy is 0 or 1, the CLT interval collapses to zero width. Near the extremes it extends outside [0,1]. Both happened on real small benchmarks.
+- The bootstrap (K=10,000) also under-covers at small N, for accuracy, for differences between models and for F1.
+- The Wilson score interval and the Beta-Bernoulli Bayesian interval achieve near-nominal coverage. Clopper-Pearson and Fisher's exact test are overly conservative. Fisher-based odds-ratio intervals were infinite in 43.5% of N=3 datasets.
+- In the clustered setting (several questions per passage or task), neither naive nor clustered-SE CLT reaches nominal coverage at small N. Only a hierarchical Beta-Binomial Bayesian model does.
+- For non-average metrics such as F1 and the odds ratio, Bayesian posterior sampling gave well-calibrated intervals. The delta method and the bootstrap did not.
 
 **What the advisor should take from it:**
 
 *generalization:*
-- For evals with fewer than a few hundred items, do not report CLT-based error bars; they typically overstate confidence by producing intervals that are too narrow.
-- For single-model IID accuracy, use Bayesian Beta-Bernoulli credible intervals or Wilson score intervals (both trivial to implement via SciPy).
-- For model comparison, sample from Beta posteriors to get credible intervals on the difference or odds ratio, and to compute P(model A > model B).
-- For clustered evals, use a hierarchical Bayesian model (Beta-Binomial with dispersion parameter) fitted via importance sampling; code is provided in the paper's library.
+- Report error bars on eval scores. For benchmarks with tens to low hundreds of items, use Wilson or Beta-posterior intervals for single-model accuracy, not the CLT.
+- Compare models with Bayesian intervals on the difference or odds ratio. The Bayesian approach also gives P(model A > model B) directly.
+- Large benchmarks split into small subtasks should be analysed per subtask. Pooling across subtasks to justify the CLT is invalid because subtasks are not IID.
+- The authors give no hard threshold for when N is "large enough". The safer default is a method that is fine for large N and better for small N.
 
 *reliability:*
-- Bootstrap intervals are not a safe fallback for small N; they also under-cover.
-- Coverage—the proportion of intervals containing the true parameter—is the key diagnostic for whether error bars are reliable.
-
-*validity:*
-- Significance claims built on under-covering intervals are invalid; using methods that achieve nominal coverage is necessary for trustworthy model comparisons.
-- Large benchmarks broken into sub-tasks cannot invoke total N for CLT justification, since sub-task data is not IID.
-
-*scoring:*
-- For confusion-matrix metrics like F1 or MCC, use Bayesian intervals from a Dirichlet-Categorical posterior rather than the delta method.
+- Items are often correlated, for example several questions on one passage. Ignoring that clustering overstates precision, and the post-hoc clustered-SE fix is not enough at small N. Model the cluster structure explicitly.
+- For paired evaluations (same items, two models), use a method that accounts for correlation between the models' outcomes. The paired Bayesian approach gave narrower, well-calibrated intervals. Unpaired Bayes is an acceptable, simpler fallback.
 
 **Caveats:**
-- Coverage experiments use simulated data with known ground truth, not real LLM outputs (real examples are illustrative only).
-- Uniform/non-informative priors are used throughout; informative priors could tighten intervals but risk bias if misspecified.
-- The "few hundred" threshold is deliberately not a hard cutoff—context-dependent and difficult to determine a priori.
+- The evidence is almost entirely simulated binary outcomes. The data are generated from the same model families the Bayesian methods assume, and coverage is mostly averaged over the inference prior, which favours Bayes by construction. Prior-mismatch and fixed-θ ablations show Bayesian intervals become too wide under mismatch, though generally no worse than the CLT.
+- Sample sizes tested stop at 100 (300 in the clustered setting). The "few hundred" cutoff in the title is not directly established.
+- The clustered simulation uses only 5 items per cluster. Real clustering patterns, item difficulty heterogeneity and non-binary scores are not tested.
 
-**Category changes:** Added validity and scoring to the suggested generalization and reliability; all four are substantially informed.
+**Category changes:** none

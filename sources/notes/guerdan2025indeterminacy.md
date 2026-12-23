@@ -1,34 +1,37 @@
-# Validating LLM Judges Under Rating Indeterminacy (Guerdan et al., 2025)
+# Validating LLM-as-a-Judge Systems under Rating Indeterminacy (Guerdan et al., 2025)
 
-**What kind of evidence:** Theory plus empirical study (11 rating tasks, 9 commercial LLMs, synthetic experiments).
+**What kind of evidence:** Methods paper. It has a formal framework with identifiability and rank-consistency theorems, plus semi-synthetic experiments on real data (11 tasks, 9 commercial LLM judges) and fully synthetic simulations.
 
 **Key claims:**
-- Response set distributions (all plausible ratings per item) are not identifiable from forced-choice distributions unless a rating task is "fully specified" — i.e., instructions tell raters how to resolve multi-valid interpretations (Theorem 3.1).
-- Forced-choice agreement metrics and response set metrics yield inconsistent judge rankings unless a strong monotonicity condition holds, which seldom does in practice (Theorem C.7).
-- Judge systems vary substantially in how they resolve indeterminacy under forced-choice elicitation; estimated sensitivity parameters span 0.12–0.54 across systems for a single task (SummEval Relevance).
-- Standard forced-choice validation can select judges up to 31% worse than the true optimum on downstream tasks (content filtering, prevalence estimation).
-- Continuous multi-label MSE on response set ratings selects more performant judges than all forced-choice alternatives once indeterminacy is moderate (β ≥ 0.2); among forced-choice distributional metrics, KL-D(h‖j) performs best while KL-D(j‖h) performs poorly.
+- When rating instructions allow several reasonable interpretations, forced-choice ratings lose information. The response-set distribution (all options a rater finds plausible) is identifiable from forced-choice data only if the task is "fully specified", for example by having an explicit Maybe or Tie option.
+- Forced-choice agreement metrics rank judges the same way as response-set metrics only under a strong monotonicity condition that seldom holds.
+- Judges differ widely in how they resolve indeterminacy under forced choice. On SummEval Relevance, estimated sensitivity ranged from 0.12 to 0.54 across judges.
+- Selecting judges by forced-choice agreement can be badly suboptimal. On Civil Comments toxicity, the top judge by forced choice (Claude Sonnet 3.5) had 31% worse decision consistency than the true best (o3-Mini), which forced choice ranked 4th.
+- Continuous multi-label MSE against response-set ratings selects the best judges once human sensitivity β ≥ ~0.2. Estimating the translation matrix from a small paired sub-corpus performs almost as well as oracle knowledge.
 
 **What the advisor should take from it:**
 
 *validity:*
-- Forced-choice elicitation introduces a threat to meta-evaluation validity: it conflates genuine disagreement about what is "correct" with arbitrary resolution of indeterminacy, biasing judge selection.
-- When validating an LLM judge, prefer response set elicitation (raters select all plausible options) and multi-label agreement metrics; if only forced-choice data exist, collect a small auxiliary corpus of paired forced-choice/response set ratings (≈100 items) to estimate the translation matrix and recover an approximate multi-label metric.
-
-*elicitation:*
-- Design "fully specified" rating tasks whenever possible — add an explicit option (e.g., "Maybe" or "Tie") with instructions for when to use it, so raters need not arbitrarily collapse multiple valid interpretations into one.
-- Response set elicitation ("select ALL options that could reasonably apply") directly captures intra-rater indeterminacy that forced-choice cannot, at similar computational cost.
+- High judge–human agreement on forced-choice gold labels does not show that a judge will match human decisions downstream when items are indeterminate. Validate against the downstream use, such as filtering decisions or prevalence/attack-success estimates.
+- Leave it to the downstream user to decide how indeterminate items are resolved (via a threshold τ). Sweep τ, because the choice is a policy decision.
 
 *scoring:*
-- Choose agreement metrics based on elicitation format: hard-aggregated categorical metrics (Hit Rate, Cohen's κ) are unreliable under indeterminacy; soft-aggregated distributional metrics partially help; continuous multi-label MSE on response set vectors is most robust.
-- When only forced-choice data are available, use distributional KL-D(h‖j) rather than categorical or reverse-direction metrics as a fallback.
+- Where possible, fully specify the rating task with Maybe/Tie options that have clear definitions.
+- Otherwise, elicit "select all that could reasonably apply" ratings from both humans and judges, and score agreement with a continuous multi-label metric such as MSE.
+- If only forced-choice labels exist, collect a small paired forced-choice/response-set sample to estimate the translation matrix. Failing that, run a sensitivity analysis over β.
+- Categorical metrics (Hit Rate, Cohen's κ, Krippendorff's α) perform worst. Among forced-choice metrics, distributional ones do better.
 
 *reliability:*
-- Rater error affects absolute prevalence estimates but has limited impact on judge system rankings relative to forced-choice selection effects; MSE on response sets remains rank-stable under simulated rater error (Fig. 38).
+- Rater disagreement is not all noise. Intra-rater indeterminacy differs from error, and majority-vote or soft labels both hide it.
+- In synthetic tests, ranking judges with MSE or JSD stayed stable under simulated rater error, while Hit Rate did not. Forced-choice selection effects mattered more than rater error.
+- Fully specified tasks needed fewer ratings per item. In synthetic tests, 1 rating per item matched 3 ratings on an underspecified task.
 
 **Caveats:**
-- Framework covers only discrete-option rating tasks; continuous scales (e.g., 1–100 factuality scores) are out of scope.
-- The forced-choice translation model assumes a homogeneous mapping from response sets to forced-choice options across raters (Assumption C.2), which may be violated in practice.
-- Human response set distributions were not directly collected; they were reverse-engineered from forced-choice data via a sensitivity parameter β, so downstream-task "ground truth" is partly simulated.
+- Human response-set ratings were never collected. They were simulated from forced-choice labels by varying β, with β held fixed across items within a task. The rating model also assumes raters are homogeneous.
+- The framework covers only discrete-option scales.
+- The paper is internally inconsistent in places:
+  - The main text recommends KL(h,j), but the Figure 10 caption says KL(j,h) is the robust direction.
+  - The auxiliary sample size is given as 100 in the main text and 200 in the appendix.
+- Treat the metric-direction advice cautiously.
 
-**Category changes:** Added elicitation: the paper's core distinction between forced-choice and response set elicitation is a central contribution, not incidental. Added reliability: the paper empirically examines ranking robustness under rater error. Kept scoring and validity from the suggested set; all four are substantially informed.
+**Category changes:** none

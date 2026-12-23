@@ -1,38 +1,46 @@
-# Dispositional measurement of capabilities and propensities (Voudouris et al., 2026)
+# Measuring What AI Systems Might Do: Towards A Measurement Science in AI (Voudouris et al., 2026)
 
-**What kind of evidence:** Position paper building on philosophy of science, measurement theory, and cognitive science.
+**What kind of evidence:** Position/theory paper drawing on philosophy of dispositions, measurement theory and psychometrics. It includes a toy illustration but no new empirical data.
 
 **Key claims:**
-- Capabilities and propensities are dispositional properties: stable intrinsic features defined by counterfactual relationships between contextual conditions and behavioural outputs.
-- Capabilities co-vary with task-demand components of context; propensities co-vary with incentive-relevant components. Both are formally captured as p(v|π,θ).
-- Benchmarking conflates sampled performance with underlying disposition because it does not identify which contextual properties causally drive behaviour.
-- Data-driven IRT infers difficulty and ability solely from performance covariance, making latent variables circular (difficulty is whatever systems fail) and population-dependent.
-- A systematic review of 445 LLM benchmarks found ~50% target contested or undefined constructs, >25% use convenience sampling, and <1 in 6 employ statistical testing.
-- Disposition-respecting measurement requires four steps: define the subject, hypothesise causal contextual variables, operationalise them independently of performance, and empirically map how p(v|π,θ) changes as context varies.
+- Capabilities and propensities are dispositions: stable properties defined by what a system would do across contexts, not by observed performance.
+- Capabilities vary with task-demand features of context; propensities vary with incentive features. Both are expressed as p(v | π, θ), where π is the context and θ is the system.
+- Benchmarks and red-teaming fail as measurement for four reasons: they do not specify what they measure, whom they measure, whether they are valid, or how they extend beyond human competence and safe testing.
+- The paper cites a review of 445 LLM benchmarks. Nearly half target phenomena with contested or undefined definitions, over a quarter use convenience sampling, and fewer than one in six use statistical tests.
+- Data-driven IRT is circular: difficulty and ability come only from response covariance. Its estimates are population-dependent, and it cannot say what makes an item hard. Theory-grounded models, such as the Linear Logistic Test Model, are noted as exceptions.
 
 **What the advisor should take from it:**
 
 *constructs:*
-- Distinguish capabilities (co-vary with demands/difficulty) from propensities (co-vary with incentives). Both are dispositions, not performances.
-- Performance on a dataset is a manifestation of a disposition in a narrow context, not the disposition itself.
+- State the target as a disposition. Hypothesise which contextual features causally drive it, separating task demands from incentives.
+- Define the subject explicitly, because each of these has different dispositions:
+  - the base model
+  - the deployed model with system prompt and filters
+  - the model with tools
+  - the full product stack
 
 *validity:*
-- A score has construct validity only if the tasks operationalise contextually relevant variables that are hypothesised to causally structure the disposition—convenience-sampled items do not meet this bar.
-- Define the subject of measurement explicitly (base model vs. deployed system with filters and tools); different system boundaries yield different dispositions.
-
-*measurement-models:*
-- IRT and latent-variable models are only defensible when item difficulty is tied to independently characterised, externally measurable task features, not inferred from pass rates alone.
-- Difficulty parameters that shift when the population of evaluated systems changes cannot represent system-intrinsic dispositions.
-
-*generalization:*
-- Because dispositions are counterfactual, measurement must support extrapolation beyond tested ranges—both beyond human-level performance and into unsafe domains where direct testing is prohibited.
-- Extrapolation is feasible by varying contextual properties across benign tasks that share structural features with dangerous ones, then inferring the response function in unobserved regions.
+- An eval needs a defensible link between the items and the disposition. Flag confounds that move scores without reflecting the target: prompt phrasing, response format, instruction-following, output parsing and contamination.
 
 *elicitation:*
-- Red-teaming samples a small, adversarially selected region of contextual space and yields anecdotes of failure, not measurements of inclination; it cannot distinguish contrived provocation from robust counterfactual tendencies.
+- Treat red-team results as anecdotes from a small, human-chosen region of context. They cannot separate behaviour under contrived provocation from robust tendencies.
+- For propensities, systematically vary incentive cues within ethical limits, for example:
+  - moral justification of the request
+  - user urgency or vulnerability
+  - oversight signals
+
+*measurement-models:*
+- Operationalise contextual features a priori and independently of system performance. Place items on these scales before testing. Then fit response functions, from binomial regression to Bayesian hierarchical models.
+- Report the response curve or surface, or an indicator derived from it (e.g. the maximum step count with high success), rather than mean accuracy.
+- Prefer models whose difficulty is tied to item features over purely data-driven IRT.
+
+*generalization:*
+- Using independently defined π allows extrapolation from benign tasks to prohibited ones, and beyond the human frontier, much as tensile strength is estimated without causing failure. The hard part is defining a π that benign and dangerous tasks share.
+- Propensity curves may be non-monotonic, since too much honesty can also be unsafe. Do not assume the sigmoidal shape typical of capabilities.
 
 **Caveats:**
-- The paper offers a conceptual scaffold, not a validated methodology; the four-step framework is illustrated with toy examples only.
-- Identifying which contextual properties matter for specific dispositions remains an open empirical challenge the authors flag as the central task ahead.
+- The paper gives no empirical validation. The arithmetic and honesty examples are illustrations only, and the 62.5% MATH score is hypothetical.
+- The authors acknowledge that no mature theory yet says which contextual features matter. Initial hypotheses will be partial or wrong.
+- The extrapolation claims are asserted, not demonstrated. My own inference is that their reliability depends entirely on whether the hypothesised π holds outside the tested range.
 
-**Category changes:** Added validity and elicitation; the suggested list omitted validity and only mentioned elicitation as a starting category.
+**Category changes:** Added validity, because the paper argues construct validity directly and cites benchmark-validity evidence and confounds such as contamination.

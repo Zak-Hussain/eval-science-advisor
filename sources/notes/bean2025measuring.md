@@ -1,38 +1,40 @@
-# Measuring what Matters (Bean et al., 2025)
+# Measuring what Matters: Construct Validity in Large Language Model Benchmarks (Bean et al., 2025)
 
-**What kind of evidence:** Systematic review of 445 LLM benchmarks from leading ML and NLP conferences.
+**What kind of evidence:** Systematic review of 445 LLM benchmark papers (ICML/ICLR/NeurIPS 2018–2024, ACL/NAACL/EMNLP 2020–2024), coded by 29 experts, plus an eight-part best-practice checklist.
 
 **Key claims:**
-- Construct validity is frequently insufficient; 47.8% of provided phenomenon definitions are contested, and 21.7% lack a definition entirely.
-- Data reuse (38.2%) and convenience sampling (12.3% exclusively) are common, risking contamination and non-representative task spaces.
-- Only 16.0% of benchmarks use statistical tests or uncertainty estimates to compare model performance.
-- Just over half (53.4%) of benchmarks present evidence or justify their construct validity.
+- 78.2% of benchmarks define their phenomenon. Of those definitions, 47.8% concern contested concepts with many possible definitions or none. 61.2% treat the phenomenon as a composite of sub-abilities.
+- Convenience sampling is common: 12.3% of benchmarks use only readily available datasets and 27.0% use them in part. Only 17.1% use any random sampling, and fewer than 10% use complete real-world tasks.
+- Exact match dominates scoring: 81.3% use it at least partly and 40.7% use nothing else. LLM-as-judge appears in 17.1% and human ratings in 13.0%.
+- Only 16.0% of benchmarks report uncertainty estimates or statistical tests when comparing models.
+- Only 53.4% present any evidence for their benchmark's construct validity. Nearly all papers are weak in at least one area.
 
 **What the advisor should take from it:**
+
 *constructs:*
-- Define the target phenomenon precisely and operationally before task design. If definitions are contested, use negative (apophatic) definitions to set boundaries.
-- Identify if the phenomenon has sub-components and ensure they are measured separately to improve interpretability.
+- Write a precise, operational definition and state its scope, including what is excluded.
+- For contested concepts, a negative definition can set boundaries. The paper's example is that repeating memorised answers is not reasoning.
+- If the construct has sub-components, measure and report them separately.
 
 *validity:*
-- Design tasks to measure *only* the target phenomenon; control for confounders like strict output formats or unrelated world knowledge.
-- Prepare for contamination by maintaining held-out items, adding canary strings, and testing for pre-exposure in training corpora.
-- Justify the chain of decisions from phenomenon to metric and explicitly discuss design trade-offs, such as multiple-choice versus free-text.
+- Lay out the full chain of reasoning: phenomenon → task → item selection → implementation → claim. Justify each link.
+- Control for confounding abilities such as output-format compliance, complex instructions and background world knowledge. Possible methods include baselines on the confounding subtask alone, or allowing retries.
+- Treat contamination as a validity threat. Check items at creation, keep a held-out set and consider canary strings. Reused datasets raise contamination risk; when you reuse one, document the changes and compare results with the original.
+- Use error analysis as validity evidence. Failures should reflect the target construct, not confounders.
 
 *scoring:*
-- Validate automated output parsing or LLM-as-a-judge techniques for accuracy, consistency, and bias.
-- Avoid over-reliance on exact matching (used at least partially by 81.3%); use metrics that capture the inherent variability of subjective human ratings.
-
-*reliability:*
-- Report uncertainty estimates and use robust statistical methods for model comparisons.
-- When using human raters, document rater demographics and mitigate potential biases in recruitment and instructions.
+- Validate any LLM-based answer extractor or parser for accuracy, consistency and bias.
+- Report sample size, statistical power and uncertainty for primary scores.
+- For subjective labels, report rater demographics and the distribution of ratings, not a single aggregate.
 
 *generalization:*
-- Ensure task items represent the overall task space via robust sampling (e.g., random or stratified) rather than convenience sampling.
-- Explicitly include task items that test known LLM sensitivities, such as input permutations or minor prompt variations.
+- Sample items so they represent the task space, using random or stratified sampling rather than convenience. Example: calculator-free exams such as AIME use easy numbers, so they will not predict performance on large-number arithmetic.
+- Test known sensitivities, such as rephrasings and input permutations.
+- Compare results against more realistic settings and against benchmarks of similar constructs, to establish convergent and discriminant validity.
 
 **Caveats:**
-- The review is limited to peer-reviewed conference proceedings, potentially missing impactful industry or domain-specific benchmarks.
-- Using GPT-4o mini for initial article screening may have introduced undetected false negatives.
-- The large scale of the review limited the number of reviewers per paper, potentially reducing annotation robustness.
+- Inter-rater agreement was only moderate: mean Brennan–Prediger kappa 0.524 across 30 categorical items on 46 double-coded papers. It was lowest for sampling method and ecological validity, so those percentages are the least certain.
+- Initial screening used GPT-4o mini (F1 84% on 50 papers), so some relevant papers may have been missed. Industry-released and domain-venue benchmarks are not covered.
+- The recommendations come from expert synthesis rather than tested interventions. Some reported percentages are inconsistent with each other (for example, the share using random sampling).
 
-**Category changes:** Added reliability and generalization; dropped measurement-models as it is only briefly mentioned.
+**Category changes:** added generalization: the review substantially addresses representative sampling, ecological realism and comparison with real-world settings.

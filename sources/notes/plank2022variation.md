@@ -1,37 +1,36 @@
-# Human Label Variation as Signal, Not Noise (Plank et al., 2022)
+# The 'Problem' of Human Label Variation: On Ground Truth in Data, Modeling and Evaluation (Plank et al., 2022)
 
-**What kind of evidence:** Position paper synthesizing fragmented literature across NLP, CV, and HCI.
+**What kind of evidence:** Position paper with a literature synthesis and a curated repository of about 30 public datasets with un-aggregated labels across NLP and CV.
 
 **Key claims:**
-- Human label variation (HLV)—plausible annotation differences due to ambiguity, subjectivity, or multiple valid answers—is abundant and should not be treated as noise.
-- Relying on a single aggregated gold label is problematic across the entire ML pipeline: data collection, modeling, and evaluation.
-- Evidence that learning from un-aggregated labels helps is stronger in CV than in NLP, where it remains scarce; enriching gold labels with HLV (e.g., soft-label auxiliary tasks, cost-sensitive losses) is more studied in NLP.
-- Current evaluation against hard gold labels "obfuscates the truth about the state of ML models" and creates a gap between in-vitro and in-vivo performance.
-- Even small amounts of un-aggregated annotation data can improve learning in sequential fine-tuning setups (Lalor et al., 2017; Plank et al., 2014a).
-- The paper provides a repository of publicly-available datasets with un-aggregated labels.
+- Much annotator disagreement is not noise. It is plausible "human label variation" (HLV), arising from ambiguity, subjectivity, annotator uncertainty or multiple correct answers. Prior work found plausible variation in at least 20% of an NLI dataset (Pavlick & Kwiatkowski).
+- HLV is distinct from annotation error (e.g. attention slips). Telling the two apart is a largely neglected open problem.
+- Aggregating labels (majority vote, Dawid–Skene-style models) or filtering out low-agreement items discards information. Training only on high-agreement items can lower performance (Jamison & Gurevych).
+- Most papers proposing methods to learn from disagreement still evaluate against single hard gold labels. This hides how reasonable or well-calibrated a model is.
+- Measuring calibration against the human majority is problematic when humans genuinely disagree (Baan et al., companion work), which motivates instance-level calibration measures against the human label distribution.
 
 **What the advisor should take from it:**
 
-*constructs:*
-- Before designing an eval, distinguish genuine disagreement, subjectivity, multiple-plausible-answer cases, and annotation errors—these call for different measurement approaches.
-- For many language tasks, "acceptability" may be a more appropriate construct than "correctness" when no ground truth exists.
-
-*validity:*
-- Evaluating against a single gold label threatens validity when HLV is present; accuracy can be high while masking how unreasonable or untrustworthy a model's predictions actually are.
-- HCI audits show that standard metrics are misaligned with real-world performance, indicating a systematic in-vitro/in-vivo validity gap.
-
 *scoring:*
-- Consider soft-label evaluation metrics: cross entropy, entropy correlation, and KL or Jensen-Shannon divergence to compare model outputs against human label distributions.
-- Evaluate against individual annotators, or via data splits by agreement level, annotator clustering, or item difficulty rather than only against a single gold label.
-- Aggregation (majority vote, probabilistic methods) discards information by construction; document the choice and its implications.
+- When items have genuine disagreement, add soft-label metrics alongside accuracy. These compare model output to the human label distribution:
+  - cross-entropy;
+  - KL or Jensen–Shannon divergence;
+  - entropy correlation, i.e. Pearson correlation between human and model per-item entropy.
+- Other options are scoring against individual annotators, or reporting F1 on splits by agreement level, annotator cluster, item difficulty (label entropy) or annotator-uncertainty flags.
+- Keep and release annotator-level labels and metadata (annotator IDs, uncertainty flags, rationales, timing), so that alternative scoring is possible later.
 
 *reliability:*
-- Release annotator-level un-aggregated labels, even for a small data subset, and include annotator metadata (IDs, background, demographics, completion time) where responsible.
-- Separating genuine HLV from annotation errors remains an open challenge; both error-detection methods and theoretical work on what constitutes an error are underdeveloped.
+- Low inter-annotator agreement does not by itself mean bad data. Classic reliability definitions assume a single standard, and for many language tasks that assumption is questionable.
+- Separate error from signal before cleaning labels. Use annotation-error-detection methods, but do not treat every disagreement as a label error.
+- Multi-label and distributional annotation calls for revisited agreement measures; the paper cites newer multi-label measures.
+
+*validity:*
+- Accuracy against a single gold label can misrepresent model quality. The paper cites HCI audits in which benchmark metrics diverged from real-world performance, a sign of an in-vitro/in-vivo gap.
+- Whether a task suits hard or soft evaluation probably depends on the sources of disagreement (task complexity, annotator background, uncertainty). The paper points to a disagreement taxonomy for NLI, but which property calls for which evaluation remains an open question.
 
 **Caveats:**
-- This is a position paper; claims are synthesized from fragmented literature rather than a single controlled study.
-- The authors acknowledge the dataset repository and literature review are necessarily incomplete.
-- Comprehensive cross-method evaluation is lacking; whether methods transfer across tasks is an open question.
+- This is a position paper. It offers no new empirical comparison of metrics, and the author acknowledges that both it and the repository are incomplete.
+- Evidence that learning from un-aggregated labels helps is stronger in CV than in NLP, and NLP evidence is scarce.
+- Modelling annotator variation interacts with annotator demographics and social bias, and the paper notes dual-use risk.
 
-**Category changes:** Added constructs and validity: the paper centrally argues that ground truth is often ill-defined and that single-label evaluation is invalid. Kept scoring and reliability from the suggestion.
+**Category changes:** Added validity, because the paper argues that single-gold accuracy fails to support claims about real-world model quality. Kept scoring and reliability.
